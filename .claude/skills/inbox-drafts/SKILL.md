@@ -65,6 +65,11 @@ do not look for a token. No other website is reachable, and none is needed.
        automated notice)?
        POST `/api/agent/track` with `{"status": "ignored"}`.
      - Needs no reply (e.g. just "thank you")? POST `/api/agent/track` with `{"status": "closed"}`.
+     - `orderAlert: true` is the shop's own "New order" alert, queued only because the buyer
+       left notes at checkout (the "Notes:" lines). Draft a reply only if a note asks for
+       something specific (a change, a question, a date to meet); then answer that request.
+       Otherwise POST `/api/agent/track` with `{"status": "closed"}`. Never draft a plain
+       order thank-you.
      - Otherwise write a reply and POST `/api/agent/draft`.
    - **`followUp`**: Cindy replied and the customer has gone quiet. `followUp.reason` says why:
      - `christmasCutoff`: a short, friendly note that made-to-order Christmas orders close on

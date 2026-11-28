@@ -1,7 +1,8 @@
 import 'server-only';
 import { CHRISTMAS_CUTOFF_LABEL, MADE_TO_ORDER_LEAD_TIME } from '@/lib/shop/madeToOrder';
 import { AGENT_DRAFT_HEADER, Mailbox, type IndexedMessage } from './imap';
-import { isContactForm } from './filters';
+import { isContactForm, orderAlertNumber } from './filters';
+import { sanityWriteClient } from '@/lib/sanity/writeClient';
 import { draftMime, newText, replySubject } from './text';
 import {
   buildIndex,
@@ -75,6 +76,26 @@ function waitingInbound(
   return m;
 }
 
+/**
+ * The shop orders among `orderNumbers` whose buyer left notes on a line at
+ * checkout. Bespoke payment links are left out: their notes are the
+ * workshop's own. If Sanity can't be reached, none: an alert is then skipped
+ * this run rather than drafted.
+ */
+async function ordersWithNotes(orderNumbers: string[]): Promise<Set<string>> {
+  if (orderNumbers.length === 0) return new Set();
+  try {
+    const found = await sanityWriteClient.fetch<string[]>(
+      `*[_type == "order" && orderNumber in $nums && coalesce(source, "") != "payment_link"
+         && count(lines[length(coalesce(notes, "")) > 0]) > 0].orderNumber`,
+      { nums: orderNumbers }
+    );
+    return new Set(found);
+  } catch {
+    return new Set();
+  }
+}
+
 export async function queue(now = Date.now()): Promise<QueueItem[]> {
   const docs = await loadEnquiries();
   const byKey = new Map(docs.map((d) => [keyOf(d), d]));
@@ -95,9 +116,18 @@ export async function queue(now = Date.now()): Promise<QueueItem[]> {
       }
     }
 
-    for (const t of idx.threads) {
+    const waiting = idx.threads.flatMap((t) => {
       const m = waitingInbound(t, byKey.get(t.key), now);
-      if (m) items.push({ id: `new.${b64(m.messageId)}`, kind: 'new' });
+      return m ? [m] : [];
+    });
+    // New-order alerts get a reply only when the buyer left notes at checkout.
+    const withNotes = await ordersWithNotes(
+      waiting.flatMap((m) => orderAlertNumber(m, ownAddress()) ?? [])
+    );
+    for (const m of waiting) {
+      const alert = orderAlertNumber(m, ownAddress());
+      if (alert && !withNotes.has(alert)) continue;
+      items.push({ id: `new.${b64(m.messageId)}`, kind: 'new' });
     }
 
     for (const doc of docs) {
@@ -196,6 +226,8 @@ export interface ItemPayload {
   subject: string;
   customerFirstName?: string;
   viaContactForm: boolean;
+  /** The shop's new-order alert, queued because the buyer left notes at checkout. */
+  orderAlert: boolean;
   /** Oldest first. Customer text is fenced as untrusted. */
   thread: { from: 'customer' | 'studio'; date: string; text: string }[];
   customer: CustomerContext;
@@ -254,6 +286,7 @@ async function payload(
     subject: (firstInbound ?? r.target).subject.replace(/[\r\n]+/g, ' ').slice(0, 200),
     customerFirstName: customerFirstName(r.thread),
     viaContactForm: Boolean(firstInbound && isContactForm(firstInbound, own)),
+    orderAlert: Boolean(orderAlertNumber(r.target, own)),
     thread,
     customer: await customerContext(r.thread.customer!.address!),
     enquiry: r.doc

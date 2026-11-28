@@ -78,3 +78,13 @@ export function customerOf(m: IndexedMessage, ownAddress: string): Address | nul
 export function isContactForm(m: IndexedMessage, ownAddress: string): boolean {
   return domainOf(m.from?.address) === ownDomain(ownAddress) && Boolean(customerOf(m, ownAddress));
 }
+
+/**
+ * The shop's own new-order alert ("New order CQ-… from …": studio → studio,
+ * buyer as Reply-To), by its order number; null for anything else. It reads
+ * like contact-form mail, but it's a notice, not the buyer writing in.
+ */
+export function orderAlertNumber(m: IndexedMessage, ownAddress: string): string | null {
+  if (domainOf(m.from?.address) !== ownDomain(ownAddress)) return null;
+  return /^New order (CQ-[A-Z0-9]+-[A-Z0-9]+)\b/.exec(m.subject ?? '')?.[1] ?? null;
+}
