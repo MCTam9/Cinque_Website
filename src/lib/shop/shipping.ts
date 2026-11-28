@@ -95,6 +95,11 @@ export const IN_STOCK_LEAD_TIME = `3–${IN_STOCK_DISPATCH_DAYS} working days`;
 /** The PDP and cart line for an in-stock piece, alongside MADE_TO_ORDER_LINE. */
 export const IN_STOCK_LINE = `In stock, ships in ${IN_STOCK_LEAD_TIME}`;
 
+/** The PDP line for a stocked size, with the count when it's running low: "1 left in stock, ships in …". */
+export function inStockLine(left?: number): string {
+  return left ? `${left} left in stock, ships in ${IN_STOCK_LEAD_TIME}` : IN_STOCK_LINE;
+}
+
 export function isShipCountry(code: string | null | undefined): code is ShipCountry {
   return SHIP_COUNTRY_CODES.includes(code as ShipCountry);
 }

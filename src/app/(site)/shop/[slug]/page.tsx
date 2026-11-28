@@ -10,6 +10,7 @@ import {
   materialsSummary,
   formatLabel,
   variantDetail,
+  stockLeft,
   variantIsAvailable,
 } from '@/lib/products';
 import ShopLayout from '@/components/ShopLayout';
@@ -169,6 +170,7 @@ export default async function ProductPage({
     priceGBP: v.priceGBP,
     // Status "Sold Out" wins over stock, as at checkout (which sells Active only).
     inStock: product.status === 'active' && variantIsAvailable(v),
+    stockLeft: product.status === 'active' ? stockLeft(v) : undefined,
     madeToOrder: Boolean(v.madeToOrder),
   }));
 

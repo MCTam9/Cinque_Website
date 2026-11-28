@@ -139,6 +139,16 @@ export function variantIsAvailable(v: Variant): boolean {
   return v.stockQuantity > 0 || Boolean(v.allowBackorder) || Boolean(v.madeToOrder);
 }
 
+/**
+ * How many are left, for a stocked size at or below its low-stock threshold
+ * (the same rule as the Studio's "Low / out of stock" list); otherwise
+ * undefined. Never for made to order, whose stock isn't tracked.
+ */
+export function stockLeft(v: Variant): number | undefined {
+  if (v.madeToOrder || v.stockQuantity <= 0) return undefined;
+  return v.stockQuantity <= (v.lowStockThreshold ?? 0) ? v.stockQuantity : undefined;
+}
+
 /** Drop label like "01/Metal Veil" from a collection ref. */
 function dropLabel(collection?: Product['collection']): string | undefined {
   if (!collection?.title) return undefined;
