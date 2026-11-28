@@ -10,7 +10,7 @@ import { RING_SIZE_CHART_ID } from '@/components/RingSizeChart';
 import RingSizePicker from '@/components/RingSizePicker';
 import { EngravingOption, NotesOption } from '@/components/MadeToOrderExtras';
 import { LARGE_SIZE_LETTERS, ringSizeCharge, type LargeSizes } from '@/lib/shop/ringSizes';
-import { IN_STOCK_LINE, formatPence } from '@/lib/shop/shipping';
+import { formatPence, inStockLine } from '@/lib/shop/shipping';
 
 export interface PurchaseVariant {
   key: string;
@@ -28,6 +28,8 @@ export interface PurchaseVariant {
   label: string; // full label for a11y
   priceGBP: number;
   inStock: boolean;
+  /** Stocked sizes only: how many are left, when it's down to the low-stock threshold. */
+  stockLeft?: number;
   /** Made to order: the customer types their own size; never stock-limited. */
   madeToOrder: boolean;
 }
@@ -450,7 +452,7 @@ export default function ProductPurchase({
 
       <div className="flex items-baseline justify-between gap-[10px]">
         {selected?.inStock && (
-          <P1 className="text-graphite">{needsSize ? MADE_TO_ORDER_LINE : IN_STOCK_LINE}</P1>
+          <P1 className="text-graphite">{needsSize ? MADE_TO_ORDER_LINE : inStockLine(selected.stockLeft)}</P1>
         )}
         <H3 as="p" className="ml-auto shrink-0 text-right">
           {selected ? formatGBP(selected.priceGBP + engravingGBP + largeSizeGBP) : '—'}
