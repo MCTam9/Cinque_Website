@@ -201,7 +201,6 @@ export default function CartView({
               {[
                 ['UK', formatPence(SHIPPING_RATES.domesticPence)],
                 ['International', formatPence(SHIPPING_RATES.internationalPence)],
-                [`Orders ${formatPence(SHIPPING_RATES.freeFromPence)}+`, 'Free'],
               ].map(([label, value]) => (
                 <div key={label} className="flex justify-between">
                   <dt className="text-oslo">{label}</dt>
@@ -209,11 +208,6 @@ export default function CartView({
                 </div>
               ))}
             </dl>
-            <P1 className="text-graphite">
-              {subtotal >= SHIPPING_RATES.freeFromPence
-                ? 'Your order ships free'
-                : `${formatPence(SHIPPING_RATES.freeFromPence - subtotal)} away from free shipping`}
-            </P1>
             <P1 className="text-graphite">
               {INTERNATIONAL_DUTIES_NOTE}{' '}
               <Link

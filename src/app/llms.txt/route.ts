@@ -90,7 +90,7 @@ const BUYING = `## Buying
 
 - Prices are in GBP. Pieces are bought on the website.
 - ${SHIPPING_REACH} ${EU_PAUSE_NOTICE}
-- Delivery: ${formatGBP(SHIPPING_RATES.domesticPence)} in the UK, ${formatGBP(SHIPPING_RATES.internationalPence)} internationally, free everywhere on orders of ${formatGBP(SHIPPING_RATES.freeFromPence)} or more.
+- Delivery: ${formatGBP(SHIPPING_RATES.domesticPence)} in the UK, ${formatGBP(SHIPPING_RATES.internationalPence)} internationally, whatever the order's value.
   Orders are sent tracked and insured.
 - In-stock pieces are dispatched within ${IN_STOCK_LEAD_TIME}. Made-to-order
   pieces are dispatched within ${MADE_TO_ORDER_LEAD_TIME}.

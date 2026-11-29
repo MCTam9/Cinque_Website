@@ -44,7 +44,6 @@ export function CheckoutView({
   announcements: ReactNode;
 }) {
   const lines = useCart((s) => s.lines);
-  const subtotal = useCart((s) => s.subtotalGBP());
   const [country, setCountry] = useState<ShipCountry | null>(defaultCountry);
   const [countryError, setCountryError] = useState(false);
   // The country the visitor confirmed their address is in (outside visitors).
@@ -131,7 +130,7 @@ export function CheckoutView({
   }
 
   // Display only: the checkout API recomputes this from trusted prices.
-  const quote = country ? shippingQuote(country, subtotal) : null;
+  const quote = country ? shippingQuote(country) : null;
 
   return (
     <Container className={contentPadY}>

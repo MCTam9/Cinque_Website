@@ -116,8 +116,6 @@ export async function POST(req: Request) {
 
   const lineItems: import('stripe').Stripe.Checkout.SessionCreateParams.LineItem[] = [];
   const fulfillmentLines: FulfillmentLine[] = [];
-  // Goods total from the trusted Sanity prices, for the free-shipping threshold.
-  let subtotalPence = 0;
   // "Twist Band (size N½)" for each made-to-order line, shown in Stripe's form.
   const madeToOrderItems: string[] = [];
   // Notes ride in their own metadata keys (`n<line index>`), not in `cart`,
@@ -243,12 +241,10 @@ export async function POST(req: Request) {
         `${result.title} (size ${customSize}${engraving ? `, engraving “${engraving}”` : ''})`
       );
     }
-    subtotalPence +=
-      (variant.priceGBP + (engraving ? ENGRAVING_PRICE_PENCE : 0) + largeSizeGBP) * line.quantity;
   }
 
   const { country, email, remind, recoveredFrom } = parsed.data;
-  const shipping = shippingQuote(country, subtotalPence);
+  const shipping = shippingQuote(country);
   // Outside the UK the buyer pays import charges on delivery (DAP). Said again
   // inside Stripe's form, right under the address, so it is in front of them
   // at the moment they commit — not only on the page around the iframe.

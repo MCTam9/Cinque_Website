@@ -275,7 +275,7 @@ export default async function ProductPage({
                       ? 'https://schema.org/ReturnShippingFees'
                       : 'https://schema.org/FreeReturn',
                   },
-              shippingDetails: shippingDetailsJsonLd(v.priceGBP),
+              shippingDetails: shippingDetailsJsonLd(),
             })),
           },
         }}
@@ -347,7 +347,6 @@ export default async function ProductPage({
                 {[
                   ['UK', formatPence(SHIPPING_RATES.domesticPence)],
                   ['International', formatPence(SHIPPING_RATES.internationalPence)],
-                  [`Orders ${formatPence(SHIPPING_RATES.freeFromPence)}+`, 'Free'],
                 ].map(([label, value]) => (
                   <div key={label} className="flex justify-between">
                     <dt className="text-oslo">{label}</dt>

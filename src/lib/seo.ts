@@ -64,15 +64,14 @@ export const SHIPPING = {
 } as const;
 
 /**
- * Offer shippingDetails for one item at `pricePence`: a UK entry and an
- * international entry, each with the rate checkout would charge for that item
- * alone. Mirrors /shipping, like the return policy above.
+ * Offer shippingDetails: a UK entry and an international entry, each with the
+ * flat rate checkout charges. Mirrors /shipping, like the return policy above.
  */
-export function shippingDetailsJsonLd(pricePence: number) {
+export function shippingDetailsJsonLd() {
   const international = SHIPPING.countries.filter((c) => c !== HOME_COUNTRY);
   const groups = [
-    { countries: [HOME_COUNTRY], quote: shippingQuote(HOME_COUNTRY, pricePence) },
-    { countries: international, quote: shippingQuote(international[0], pricePence) },
+    { countries: [HOME_COUNTRY], quote: shippingQuote(HOME_COUNTRY) },
+    { countries: international, quote: shippingQuote(international[0]) },
   ];
   return groups.map(({ countries, quote }) => ({
     '@type': 'OfferShippingDetails',
