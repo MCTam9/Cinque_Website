@@ -134,22 +134,14 @@ export async function syncBespokeOrder(id: string): Promise<string> {
   const noShipping = Boolean(doc.noShipping);
 
   // A payment link can't price shipping from the address typed, so with any
-  // country allowed: one free option from £300, otherwise UK or international
-  // for the customer to choose (each labelled with where it's for).
+  // country allowed the customer chooses UK or international (each labelled
+  // with where it's for).
   const rates: { label: string; amount: number }[] = !anyCountry
-    ? [shippingQuote(country, price as number)].map((q) => ({
-        label: q.label,
-        amount: q.amountPence,
-      }))
-    : (price as number) >= SHIPPING_RATES.freeFromPence
-      ? [{ label: 'Free tracked delivery', amount: 0 }]
-      : [
-          { label: 'UK tracked delivery (UK addresses)', amount: SHIPPING_RATES.domesticPence },
-          {
-            label: 'International tracked delivery',
-            amount: SHIPPING_RATES.internationalPence,
-          },
-        ];
+    ? [shippingQuote(country)].map((q) => ({ label: q.label, amount: q.amountPence }))
+    : [
+        { label: 'UK tracked delivery (UK addresses)', amount: SHIPPING_RATES.domesticPence },
+        { label: 'International tracked delivery', amount: SHIPPING_RATES.internationalPence },
+      ];
   const shippingRates = await Promise.all(
     (noShipping ? [] : rates).map((r) =>
       stripe.shippingRates.create({

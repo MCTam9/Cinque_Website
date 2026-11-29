@@ -79,9 +79,7 @@ export const SHIPPING_REACH =
 
 export const SHIPPING_RATES = {
   domesticPence: 499,
-  internationalPence: 999,
-  /** Orders whose goods total reaches this ship free, to every country. */
-  freeFromPence: 30000,
+  internationalPence: 1499,
 } as const;
 
 /**
@@ -228,15 +226,9 @@ export interface ShippingQuote {
   label: string;
 }
 
-/** What shipping costs for a goods subtotal (pence) sent to `country`. */
-export function shippingQuote(country: ShipCountry, subtotalPence: number): ShippingQuote {
+/** What shipping costs to `country`: a flat rate, whatever the order's value. */
+export function shippingQuote(country: ShipCountry): ShippingQuote {
   const domestic = country === HOME_COUNTRY;
-  if (subtotalPence >= SHIPPING_RATES.freeFromPence) {
-    return {
-      amountPence: 0,
-      label: domestic ? 'Free UK tracked delivery' : 'Free international tracked delivery',
-    };
-  }
   return domestic
     ? { amountPence: SHIPPING_RATES.domesticPence, label: 'UK tracked delivery' }
     : { amountPence: SHIPPING_RATES.internationalPence, label: 'International tracked delivery' };

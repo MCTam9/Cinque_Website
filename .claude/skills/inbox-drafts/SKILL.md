@@ -52,7 +52,7 @@ do not look for a token. No other website is reachable, and none is needed.
    A 404 means it was handled already: reply `skipped`.
 2. Read `.claude/skills/inbox-drafts/house-style.md` (Cindy's voice, structure and the
    studio policies she has set), then what you need from the repo for policy:
-   - `src/lib/shop/shipping.ts`: countries, rates, free-shipping threshold, duties wording
+   - `src/lib/shop/shipping.ts`: countries, flat shipping rates, duties wording
    - `src/lib/shop/madeToOrder.ts`: lead time, engraving, larger sizes, Christmas cut-off
    - `src/app/(site)/(legal)/shipping/page.tsx` and `src/app/(site)/(legal)/terms/page.tsx`:
      delivery, returns, made-to-order and after-care terms

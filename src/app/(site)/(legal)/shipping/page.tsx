@@ -29,7 +29,7 @@ export const metadata: Metadata = {
  * is a structured-data violation.
  */
 // Built from the same constants checkout charges, so the page can't drift.
-const SHIPPING_COSTS = `UK delivery is ${formatPence(SHIPPING_RATES.domesticPence)} and international delivery is ${formatPence(SHIPPING_RATES.internationalPence)}. Orders of ${formatPence(SHIPPING_RATES.freeFromPence)} or more ship free to every country we deliver to.`;
+const SHIPPING_COSTS = `UK delivery is ${formatPence(SHIPPING_RATES.domesticPence)} and international delivery is ${formatPence(SHIPPING_RATES.internationalPence)}.`;
 
 // Shared by the FAQ and the prose below, like SHIPPING_COSTS.
 const DESTINATIONS = `${SHIPPING_REACH} Orders are sent via a tracked, insured service; an estimated delivery window and tracking details are provided at checkout and by email once your order ships.`;

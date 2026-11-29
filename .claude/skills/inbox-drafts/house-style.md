@@ -175,11 +175,10 @@ fetch it), and put `[Cindy: confirm price]` if you can't confirm it.
   - Wider rings, like the Gimmel's two bands, fit more snugly: between sizes, suggest the
     larger.
 - **Shipping:** worldwide, except the EU, Norway, Iceland, Liechtenstein, Russia and Belarus
-  (the full list is `src/lib/shop/shipCountries.ts`). UK delivery £4.99, every other country
-  £9.99. Every delivery is **fully tracked and insured**, and free on orders over the
-  free-shipping threshold in
-  `src/lib/shop/shipping.ts` (e.g. "with fully tracked and insured delivery to Australia
-  included"). Import duties and taxes outside the UK
+  (the full list is `src/lib/shop/shipCountries.ts`). UK delivery and every other country
+  are each a flat rate, whatever the order's value (`SHIPPING_RATES` in
+  `src/lib/shop/shipping.ts`; no free shipping). Every delivery is **fully tracked and
+  insured**. Import duties and taxes outside the UK
   are paid by the customer: link the shipping page.
 - **EU (and Norway, Iceland, Liechtenstein):** deliveries are paused. Explanation to give:
   since Brexit, shipping from the UK to the EU involves customs requirements and EU product
