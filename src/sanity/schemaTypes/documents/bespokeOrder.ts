@@ -147,8 +147,19 @@ export const bespokeOrder = defineType({
       title: 'Price (GBP, in pence)',
       type: 'number',
       fieldset: 'price',
-      description: 'Integer, in pence. e.g. £1,250.00 → 125000. Shipping is added on top.',
+      description:
+        'Integer, in pence. e.g. £1,250.00 → 125000. Shipping is added on top, unless No shipping charge is ticked.',
       validation: (rule) => rule.required().integer().min(100),
+      readOnly: locked,
+    }),
+    defineField({
+      name: 'noShipping',
+      title: 'No shipping charge',
+      type: 'boolean',
+      fieldset: 'price',
+      description:
+        'For a payment with nothing to post: a top-up or difference, e.g. the extra on a change of shipping country. The customer pays just the price above, with no delivery charge and no address to enter.',
+      initialValue: false,
       readOnly: locked,
     }),
     defineField({
@@ -167,6 +178,7 @@ export const bespokeOrder = defineType({
       initialValue: ANY_COUNTRY,
       validation: (rule) => rule.required(),
       readOnly: locked,
+      hidden: ({ document }) => Boolean(document?.noShipping),
     }),
     defineField({
       name: 'invoicePdf',
