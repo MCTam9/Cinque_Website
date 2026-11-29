@@ -42,6 +42,8 @@ interface BespokeDoc {
   image?: { asset?: unknown };
   priceGBP?: number;
   shipTo?: string;
+  /** A payment with nothing to post (a top-up or difference): no shipping, no address. */
+  noShipping?: boolean;
   invoicePdf?: boolean;
   cancelled?: boolean;
   status?: 'ready' | 'paid' | 'cancelled';
@@ -128,6 +130,9 @@ export async function syncBespokeOrder(id: string): Promise<string> {
     currency: 'gbp',
   });
 
+  // Nothing to post: the price alone, no address or delivery to choose.
+  const noShipping = Boolean(doc.noShipping);
+
   // A payment link can't price shipping from the address typed, so with any
   // country allowed: one free option from £300, otherwise UK or international
   // for the customer to choose (each labelled with where it's for).
@@ -146,7 +151,7 @@ export async function syncBespokeOrder(id: string): Promise<string> {
           },
         ];
   const shippingRates = await Promise.all(
-    rates.map((r) =>
+    (noShipping ? [] : rates).map((r) =>
       stripe.shippingRates.create({
         display_name: r.label,
         type: 'fixed_amount',
@@ -154,17 +159,23 @@ export async function syncBespokeOrder(id: string): Promise<string> {
       }),
     ),
   );
-  const duties = anyCountry
+  const duties = noShipping
+    ? null
+    : anyCountry
     ? INTERNATIONAL_DUTIES_NOTE
     : importChargesNotice(country as ShipCountry);
 
   const link = await stripe.paymentLinks.create({
     line_items: [{ price: stripePrice.id, quantity: 1 }],
-    shipping_address_collection: {
-      allowed_countries: anyCountry ? SHIP_COUNTRY_CODES : [country as ShipCountry],
-    },
-    shipping_options: shippingRates.map((r) => ({ shipping_rate: r.id })),
-    phone_number_collection: { enabled: true },
+    ...(noShipping
+      ? {}
+      : {
+          shipping_address_collection: {
+            allowed_countries: anyCountry ? SHIP_COUNTRY_CODES : [country as ShipCountry],
+          },
+          shipping_options: shippingRates.map((r) => ({ shipping_rate: r.id })),
+          phone_number_collection: { enabled: true },
+        }),
     // One payment, then the link switches itself off.
     restrictions: { completed_sessions: { limit: 1 } },
     ...(duties ? { custom_text: { shipping_address: { message: duties.slice(0, 1200) } } } : {}),
@@ -198,6 +209,8 @@ export interface PaidBespoke {
   size?: string | null;
   engraving?: string | null;
   notes?: string | null;
+  /** Payment only (a top-up or difference): the order has nothing to post. */
+  noShipping?: boolean | null;
 }
 
 /**
@@ -207,7 +220,7 @@ export interface PaidBespoke {
 export async function findBespokeForLink(paymentLinkId: string): Promise<PaidBespoke | null> {
   return sanityWriteClient.fetch(
     `*[_type == "bespokeOrder" && stripePaymentLinkId == $link && linkFor == _id][0]{
-      _id, size, engraving, notes
+      _id, size, engraving, notes, noShipping
     }`,
     { link: paymentLinkId },
   );

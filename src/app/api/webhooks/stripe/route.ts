@@ -267,7 +267,10 @@ async function handleCheckoutCompleted(sessionStub: Stripe.Checkout.Session) {
     _id: orderId,
     _type: 'order',
     orderNumber,
-    status: 'paid',
+    // A payment-only link (a top-up or difference) has nothing to post, so it
+    // goes straight to Fulfilled rather than sitting in To fulfil.
+    status: bespoke?.noShipping ? 'delivered' : 'paid',
+    ...(bespoke?.noShipping ? { notes: 'Payment only: nothing to post.' } : {}),
     stripeSessionId: session.id,
     stripePaymentIntentId: paymentIntentId,
     ...(fromShop ? {} : { source: 'payment_link' }),
