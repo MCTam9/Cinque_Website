@@ -150,7 +150,7 @@ export function productSeoTitle(product: {
   variants?: Variant[];
   ringOccasions?: RingOccasion[];
 }): string {
-  const material = variantMaterialPhrase(product.variants?.[0]);
+  const material = productMaterialPhrase(product.variants);
   const name = productSearchName(product.title, material);
   // A ring tagged as a wedding band is titled as one ("… 18ct Gold Wedding
   // Band"); tagged as both, the first tag names it.
@@ -171,6 +171,29 @@ export function variantMaterialPhrase(
   const metal = materialLabel(v)?.replace(/\s*\+\s*/g, ' & ');
   const stone = stoneLabel(v?.stone?.stoneType);
   return [metal, stone].filter(Boolean).join(' & ') || undefined;
+}
+
+const GOLD_METAL = /^(\d+)ct_(?:(rose|white)_)?gold$/;
+
+/**
+ * What a product is made of, for its search title. A product sold in more than
+ * one gold names every carat, so a 9ct and 14ct piece reads "9ct or 14ct Gold
+ * & Pearl" (or "9ct or 14ct Yellow Gold" when they share a colour) rather than
+ * only the first variant's. Anything else, including a mix of gold and another
+ * metal, is described by its first variant, as before.
+ */
+export function productMaterialPhrase(variants?: Variant[]): string | undefined {
+  const first = variants?.[0];
+  const golds = (variants ?? []).map((v) => GOLD_METAL.exec(v.metalType ?? ''));
+  if (golds.length < 2 || golds.some((g) => !g)) return variantMaterialPhrase(first);
+  const carats = [...new Set(golds.map((g) => Number(g![1])))].sort((a, b) => a - b);
+  const colours = new Set(golds.map((g) => g![2] ?? 'yellow'));
+  if (carats.length < 2 && colours.size < 2) return variantMaterialPhrase(first);
+  const colour =
+    colours.size === 1 ? ` ${[...colours][0].replace(/^./, (c) => c.toUpperCase())}` : '';
+  const metal = `${carats.map((c) => `${c}ct`).join(' or ')}${colour} Gold`;
+  const stone = stoneLabel(first?.stone?.stoneType);
+  return [metal, stone].filter(Boolean).join(' & ');
 }
 
 /**
