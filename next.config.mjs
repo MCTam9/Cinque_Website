@@ -40,6 +40,12 @@ const nextConfig = {
       // Exhibition renamed to Press (and merged with the unused Press Item type).
       { source: '/exhibitions', destination: '/press', permanent: true },
       { source: '/exhibitions/:slug', destination: '/press/:slug', permanent: true },
+      // Product renamed when a white gold option was added (2026-12-03).
+      {
+        source: '/shop/hand-and-hand-gimmel-ring-in-yellow-gold',
+        destination: '/shop/hand-and-hand-gimmel-ring-in-gold',
+        permanent: true,
+      },
       // Canonical host is the bare apex — www is a separate Vercel domain
       // pointed at this same project, not a framework default.
       {
