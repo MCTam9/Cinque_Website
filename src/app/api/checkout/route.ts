@@ -18,7 +18,11 @@ import {
   ENGRAVING_PATTERN,
   ENGRAVING_PRICE_PENCE,
   MADE_TO_ORDER_LEAD_TIME,
+  MADE_TO_ORDER_LINE,
   NOTES_MAX,
+  backorderLine,
+  isBackorder,
+  madeToOrderLine,
 } from '@/lib/shop/madeToOrder';
 import { CHECKOUT_EXPIRES_MINUTES } from '@/lib/shop/checkoutEmail';
 import { largeSizesOf, ringSizeCharge } from '@/lib/shop/ringSizes';
@@ -72,6 +76,7 @@ type VariantResult = {
   status: string;
   category?: string;
   offerEngraving?: boolean;
+  madeToOrderMessage?: string;
   variant: {
     _key: string;
     sku: string;
@@ -116,8 +121,9 @@ export async function POST(req: Request) {
 
   const lineItems: import('stripe').Stripe.Checkout.SessionCreateParams.LineItem[] = [];
   const fulfillmentLines: FulfillmentLine[] = [];
-  // "Twist Band (size N½)" for each made-to-order line, shown in Stripe's form.
-  const madeToOrderItems: string[] = [];
+  // "Twist Band (size N½)" for each made-to-order or backordered line, grouped
+  // by the lead-time line it was quoted, shown in Stripe's form.
+  const leadTimeItems = new Map<string, string[]>();
   // Notes ride in their own metadata keys (`n<line index>`), not in `cart`,
   // so a long note can never push the fulfillment map over Stripe's limit.
   const notesMeta: Record<string, string> = {};
@@ -168,6 +174,8 @@ export async function POST(req: Request) {
       largeSizeGBP = charge.surchargeGBP;
     }
 
+    // Allow Backorder sells past the stock: made to order, quoted its lead time.
+    const backorder = isBackorder(variant, line.quantity);
     if (
       !variant.madeToOrder &&
       !variant.allowBackorder &&
@@ -235,11 +243,18 @@ export async function POST(req: Request) {
       ...(customSize ? { s: customSize } : {}),
       ...(engraving ? { e: engraving } : {}),
       ...(largeSizeGBP ? { x: largeSizeGBP } : {}),
+      ...(backorder ? { b: 1 as const } : {}),
     });
-    if (customSize) {
-      madeToOrderItems.push(
-        `${result.title} (size ${customSize}${engraving ? `, engraving “${engraving}”` : ''})`
-      );
+    const leadTime = customSize
+      ? madeToOrderLine(result.madeToOrderMessage)
+      : backorder
+        ? backorderLine(result.madeToOrderMessage)
+        : undefined;
+    if (leadTime) {
+      const item = customSize
+        ? `${result.title} (size ${customSize}${engraving ? `, engraving “${engraving}”` : ''})`
+        : result.title;
+      leadTimeItems.set(leadTime, [...(leadTimeItems.get(leadTime) ?? []), item]);
     }
   }
 
@@ -313,13 +328,17 @@ export async function POST(req: Request) {
         shipping_address: { message: addressNotice.slice(0, 1200) },
         // Said once more right above the Pay button, so the lead time is
         // agreed to, not just seen on the product page.
-        ...(madeToOrderItems.length
+        ...(leadTimeItems.size
           ? {
               submit: {
-                message: `Made to order, ships in ${MADE_TO_ORDER_LEAD_TIME}: ${madeToOrderItems.join(', ')}`.slice(
-                  0,
-                  1200
-                ),
+                message: [...leadTimeItems]
+                  .map(([leadTime, items]) =>
+                    leadTime === MADE_TO_ORDER_LINE
+                      ? `Made to order, ships in ${MADE_TO_ORDER_LEAD_TIME}: ${items.join(', ')}`
+                      : `${leadTime.replace(/[.\s]+$/, '')}: ${items.join(', ')}`
+                  )
+                  .join('. ')
+                  .slice(0, 1200),
               },
             }
           : {}),

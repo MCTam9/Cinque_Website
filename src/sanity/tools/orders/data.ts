@@ -35,7 +35,7 @@ export const TABLE_QUERY = `{
     "shippedAt": fulfillment.shippedAt,
     "emailedAt": fulfillment.shippedEmailSentAt,
     "targetShipDate": fulfillment.targetShipDate,
-    lines[]{ _key, titleSnapshot, sku, quantity, madeToOrder, customSize, engraving, largeSizeGBP, notes },
+    lines[]{ _key, titleSnapshot, sku, quantity, madeToOrder, backorder, customSize, engraving, largeSizeGBP, notes },
     // Paid bespoke orders from before their lines carried size etc.: read the link instead.
     "bespoke": select(
       source == "payment_link" && defined(orderNumber) =>
@@ -78,6 +78,8 @@ interface OrderDoc {
     sku?: string;
     quantity?: number;
     madeToOrder?: boolean;
+    /** Sold past its stock with Allow Backorder on: made to order too. */
+    backorder?: boolean;
     customSize?: string;
     engraving?: string;
     largeSizeGBP?: number;
@@ -183,7 +185,7 @@ export function toRows(data: TableData): Row[] {
   const orders: Row[] = data.orders.map((o) => {
     const bespoke = o.source === 'payment_link';
     const b = o.bespoke ?? undefined;
-    const making = bespoke || (o.lines ?? []).some((l) => l.madeToOrder);
+    const making = bespoke || (o.lines ?? []).some((l) => l.madeToOrder || l.backorder);
     return {
       id: o._id,
       docType: 'order',
@@ -212,8 +214,9 @@ export function toRows(data: TableData): Row[] {
         title: l.titleSnapshot || l.sku || 'Item',
         sku: l.sku,
         quantity: l.quantity ?? 1,
-        // Bespoke pieces are always made to order, whatever older lines say.
-        madeToOrder: Boolean(l.madeToOrder || bespoke),
+        // Bespoke pieces are always made to order, whatever older lines say;
+        // a backordered piece is being made too.
+        madeToOrder: Boolean(l.madeToOrder || l.backorder || bespoke),
         size: l.customSize || b?.size || undefined,
         largerSize: Boolean(l.largeSizeGBP),
         engraving: l.engraving || b?.engraving || undefined,

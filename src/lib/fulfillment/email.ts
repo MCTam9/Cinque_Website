@@ -246,6 +246,8 @@ export interface OrderConfirmationInput {
     unitPriceGBP: number;
     imageUrl?: string | null;
     madeToOrder?: boolean;
+    /** Made-to-order and backordered lines: the lead time quoted ("Ships in 8–12 weeks"). */
+    leadTime?: string;
     /** Made to order: "UK Y (US 12¼)". */
     customSize?: string;
     largeSizeGBP?: number;
@@ -286,9 +288,11 @@ function lineRows(lines: OrderConfirmationInput['lines'], currency: string): str
       const bespoke = l.sku === BESPOKE_SKU;
       const details = [
         `<span style="color:${BRAND.oslo};${small}">${escapeHtml(l.sku)} &times; ${l.quantity}</span>`,
-        l.madeToOrder
-          ? `<span style="${small}">${escapeHtml(bespoke ? 'Made to order' : MADE_TO_ORDER_LINE)}</span>`
-          : '',
+        bespoke && l.madeToOrder
+          ? `<span style="${small}">Made to order</span>`
+          : l.leadTime || l.madeToOrder
+            ? `<span style="${small}">${escapeHtml(l.leadTime ?? MADE_TO_ORDER_LINE)}</span>`
+            : '',
         l.customSize ? `<span style="${small}">Size ${escapeHtml(l.customSize)}</span>` : '',
         bespoke && l.engraving
           ? `<span style="${small}">Engraving “${escapeHtml(l.engraving)}”</span>`

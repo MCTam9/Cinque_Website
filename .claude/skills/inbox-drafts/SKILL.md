@@ -26,7 +26,9 @@ do not look for a token. No other website is reachable, and none is needed.
    Never invent dates, prices, stock, discounts, refunds, exceptions or promises. Where Cindy
    must decide or fill something in, write a placeholder like `[Cindy: confirm price]`.
 3. **Don't quote the internal ship-by date** (`internalShipBy`). Customers are told
-   `quotedDispatchWindow` (8–12 weeks from payment for made-to-order pieces).
+   `quotedDispatchWindow` (8–12 weeks from payment for made-to-order and backordered
+   pieces). When an item has `leadTimeQuoted`, the product page showed that wording
+   instead: go by it, not the 8–12 weeks.
 4. **Never commit, push, open pull requests, or edit files.** Read the repo only.
 5. **No customer details in your final summary or the tracker note** (no names, emails,
    addresses, order numbers). The note is a few words like "deciding between 9ct and 18ct".

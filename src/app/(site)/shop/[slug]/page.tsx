@@ -28,6 +28,7 @@ import {
 } from '@/lib/seo';
 import { categoryBy, isReservedShopSlug } from '@/lib/shop/categories';
 import { stoneLabel } from '@/lib/shop/materials';
+import { backorderLine, isBackorder, madeToOrderLine } from '@/lib/shop/madeToOrder';
 import {
   EU_PAUSE_NOTICE,
   INTERNATIONAL_DUTIES_NOTE,
@@ -61,6 +62,8 @@ interface PDPProduct {
   edition?: string;
   ringOccasions?: RingOccasion[];
   offerEngraving?: boolean;
+  /** Replaces "Ships in 8–12 weeks" for made-to-order and backordered sizes. */
+  madeToOrderMessage?: string;
   description?: PortableTextBlock[];
   careInstructions?: string;
   images?: SanityImageRef[];
@@ -172,6 +175,11 @@ export default async function ProductPage({
     inStock: product.status === 'active' && variantIsAvailable(v),
     stockLeft: product.status === 'active' ? stockLeft(v) : undefined,
     madeToOrder: Boolean(v.madeToOrder),
+    ...(v.madeToOrder
+      ? { leadTime: madeToOrderLine(product.madeToOrderMessage) }
+      : isBackorder(v)
+        ? { backorder: true, leadTime: backorderLine(product.madeToOrderMessage) }
+        : {}),
   }));
 
   const drop =

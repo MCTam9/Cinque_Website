@@ -4,6 +4,8 @@
  * A variant switched to "Made to order" in the Studio is sold regardless of
  * stock (it is never stock-tracked), and the customer types their own size.
  * Made-to-order rings can also carry a paid engraving and free-text notes.
+ * A size with Allow Backorder on and no stock left is quoted the same lead
+ * time (backorderLine), and a product can replace either line's wording.
  * The PDP, cart, checkout API, Stripe and both order emails all read from here.
  */
 
@@ -33,6 +35,38 @@ export const CHRISTMAS_CUTOFF_LABEL = CHRISTMAS_CUTOFF.toLocaleDateString('en-GB
 
 /** The PDP, cart and order-email line for a made-to-order piece. */
 export const MADE_TO_ORDER_LINE = `Ships in ${MADE_TO_ORDER_LEAD_TIME}`;
+
+/**
+ * A product's own made-to-order message, set in the Admin ("Made-to-order
+ * message"), replaces MADE_TO_ORDER_LINE on that product's made-to-order
+ * sizes: on the PDP, in the cart, at checkout and in the order emails.
+ */
+export function madeToOrderLine(message?: string | null): string {
+  return message?.trim() || MADE_TO_ORDER_LINE;
+}
+
+/** The line for a backordered size: Allow Backorder on, and none left in stock. */
+export const BACKORDER_LINE = `Currently out of stock. We’ll make yours to order and ship in ${MADE_TO_ORDER_LEAD_TIME}`;
+
+/** BACKORDER_LINE, or "Currently out of stock." with the product's own message. */
+export function backorderLine(message?: string | null): string {
+  const own = message?.trim();
+  return own ? `Currently out of stock. ${own}` : BACKORDER_LINE;
+}
+
+/**
+ * Sold beyond its stock: Allow Backorder on and fewer than `quantity` left.
+ * Never a made-to-order variant, which isn't stock-tracked.
+ */
+export function isBackorder(
+  v: { madeToOrder?: boolean; allowBackorder?: boolean; stockQuantity?: number },
+  quantity = 1
+): boolean {
+  return !v.madeToOrder && Boolean(v.allowBackorder) && (v.stockQuantity ?? 0) < quantity;
+}
+
+/** Longest product-specific made-to-order message (fits Stripe's 1200-char checkout note). */
+export const MADE_TO_ORDER_MESSAGE_MAX = 120;
 
 /** Longest custom size a customer can enter, e.g. "UK N (US 6¾)" or "17.5mm". */
 export const CUSTOM_SIZE_MAX = 20;

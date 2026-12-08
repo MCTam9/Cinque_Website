@@ -4,7 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 're
 import { useRouter } from 'next/navigation';
 import { useCart } from '@/store/cart';
 import { formatGBP } from '@/lib/products';
-import { CUSTOM_SIZE_MAX, ENGRAVING_PRICE_PENCE, MADE_TO_ORDER_LINE } from '@/lib/shop/madeToOrder';
+import { CUSTOM_SIZE_MAX, ENGRAVING_PRICE_PENCE } from '@/lib/shop/madeToOrder';
 import { H3, P1 } from '@/components/typography';
 import { RING_SIZE_CHART_ID } from '@/components/RingSizeChart';
 import RingSizePicker from '@/components/RingSizePicker';
@@ -32,6 +32,10 @@ export interface PurchaseVariant {
   stockLeft?: number;
   /** Made to order: the customer types their own size; never stock-limited. */
   madeToOrder: boolean;
+  /** Allow Backorder on and none left: sold anyway, made to order. */
+  backorder?: boolean;
+  /** Made to order or backordered: the line under the price ("Ships in 8–12 weeks"). */
+  leadTime?: string;
 }
 
 /**
@@ -338,6 +342,8 @@ export default function ProductPurchase({
       quantity: 1,
       imageUrl,
       ...(needsSize ? { madeToOrder: true, customSize: size } : {}),
+      ...(selected.backorder ? { backorder: true } : {}),
+      ...(selected.leadTime ? { leadTime: selected.leadTime } : {}),
       ...(largeSizeGBP ? { largeSizeGBP } : {}),
       ...(engravingText ? { engraving: engravingText, engravingGBP } : {}),
       ...(notesText ? { notes: notesText } : {}),
@@ -452,7 +458,7 @@ export default function ProductPurchase({
 
       <div className="flex items-baseline justify-between gap-[10px]">
         {selected?.inStock && (
-          <P1 className="text-graphite">{needsSize ? MADE_TO_ORDER_LINE : inStockLine(selected.stockLeft)}</P1>
+          <P1 className="text-graphite">{selected.leadTime ?? inStockLine(selected.stockLeft)}</P1>
         )}
         <H3 as="p" className="ml-auto shrink-0 text-right">
           {selected ? formatGBP(selected.priceGBP + engravingGBP + largeSizeGBP) : '—'}

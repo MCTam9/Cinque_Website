@@ -1,6 +1,7 @@
 import { defineArrayMember, defineField, defineType } from 'sanity';
 import { cropProduct, cropWideCard } from '../imageCrop';
 import { isReservedShopSlug } from '@/lib/shop/categories';
+import { MADE_TO_ORDER_MESSAGE_MAX } from '@/lib/shop/madeToOrder';
 
 export const product = defineType({
   name: 'product',
@@ -89,6 +90,17 @@ export const product = defineType({
         'Rings only. Lets buyers add a £30 engraving (10 characters) when they choose a Made to Order size.',
       initialValue: false,
       hidden: ({ document }) => document?.category !== 'rings',
+    }),
+    defineField({
+      name: 'madeToOrderMessage',
+      title: 'Made-to-order message',
+      type: 'string',
+      group: 'content',
+      description:
+        'Optional. Replaces "Ships in 8–12 weeks" on this product’s Made to order sizes, and follows ' +
+        '"Currently out of stock." on sizes with Allow Backorder on and no stock left. Shown on the ' +
+        'product page, in the cart, at checkout and in the order emails. Leave empty for 8–12 weeks.',
+      validation: (rule) => rule.max(MADE_TO_ORDER_MESSAGE_MAX),
     }),
     defineField({
       name: 'edition',

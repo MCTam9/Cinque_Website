@@ -15,7 +15,11 @@ import { contactFromSession } from '@/lib/stripe/customer';
 import { handleCheckoutExpired, markRecovered } from '@/lib/stripe/cartReminder';
 import { findBespokeForLink, markBespokePaid, type PaidBespoke } from '@/lib/stripe/bespoke';
 import { reconcileProductStatus, collectLowStock } from '@/lib/inventory';
-import { ENGRAVING_PRICE_PENCE } from '@/lib/shop/madeToOrder';
+import {
+  ENGRAVING_PRICE_PENCE,
+  backorderLine,
+  madeToOrderLine,
+} from '@/lib/shop/madeToOrder';
 import { addressWarning, importChargesNoticeFor } from '@/lib/shop/shipping';
 import type { FulfillmentLine } from '@/types';
 
@@ -109,6 +113,10 @@ interface OrderLineSnapshot {
   engravingGBP?: number;
   largeSizeGBP?: number;
   notes?: string;
+  /** Sold past its stock with Allow Backorder on: made to order. */
+  backorder?: boolean;
+  /** Made-to-order and backordered lines: the lead time quoted, e.g. "Ships in 8–12 weeks". */
+  leadTime?: string;
   imageUrl: string | null;
 }
 
@@ -153,7 +161,7 @@ async function handleCheckoutCompleted(sessionStub: Stripe.Checkout.Session) {
   for (const [i, fl] of fulfillmentLines.entries()) {
     const doc = await sanityWriteClient.fetch(
       `*[_type == "product" && _id == $pid][0]{
-        _id, title,
+        _id, title, madeToOrderMessage,
         "image": images[0],
         "variant": variants[_key == $vkey][0]{
           _key, sku, priceGBP, madeToOrder, metalType, customMaterial, size
@@ -175,6 +183,13 @@ async function handleCheckoutCompleted(sessionStub: Stripe.Checkout.Session) {
     // The larger-size surcharge the checkout charged for this line (pence).
     const largeSizeGBP = madeToOrder && fl.x ? fl.x : undefined;
     const notes = madeToOrder ? session.metadata?.[`n${i}`] : undefined;
+    // Flagged at checkout: sold past its stock with Allow Backorder on.
+    const backorder = !madeToOrder && fl.b === 1;
+    const leadTime = madeToOrder
+      ? madeToOrderLine(doc.madeToOrderMessage)
+      : backorder
+        ? backorderLine(doc.madeToOrderMessage)
+        : undefined;
     orderLines.push({
       // Indexed: two sizes of one made-to-order variant are two lines.
       _key: `${fl.p}-${fl.v}-${i}`,
@@ -192,6 +207,8 @@ async function handleCheckoutCompleted(sessionStub: Stripe.Checkout.Session) {
       ...(engraving ? { engraving, engravingGBP: ENGRAVING_PRICE_PENCE } : {}),
       ...(largeSizeGBP ? { largeSizeGBP } : {}),
       ...(notes ? { notes } : {}),
+      ...(backorder ? { backorder: true } : {}),
+      ...(leadTime ? { leadTime } : {}),
       imageUrl,
     });
   }
@@ -331,6 +348,7 @@ async function handleCheckoutCompleted(sessionStub: Stripe.Checkout.Session) {
     unitPriceGBP: l.unitPriceGBP,
     imageUrl: l.imageUrl,
     madeToOrder: l.madeToOrder,
+    leadTime: l.leadTime,
     customSize: l.customSize,
     largeSizeGBP: l.largeSizeGBP,
     engraving: l.engraving,

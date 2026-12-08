@@ -105,7 +105,9 @@ function highlightsFor(product: FeedProduct, v: Variant, availability: string): 
       ? undefined
       : v.madeToOrder
         ? `Made to order${ring ? ' in your ring size' : ''}, ships in ${MADE_TO_ORDER_LEAD_TIME}`
-        : `Ready to ship in ${IN_STOCK_LEAD_TIME}`,
+        : availability === 'backorder'
+          ? `Made to order, ships in ${MADE_TO_ORDER_LEAD_TIME}`
+          : `Ready to ship in ${IN_STOCK_LEAD_TIME}`,
     ring && v.madeToOrder && product.offerEngraving
       ? `Engraving available, up to ${ENGRAVING_MAX} characters`
       : undefined,

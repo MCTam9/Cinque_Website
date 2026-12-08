@@ -3,7 +3,7 @@ import { stripe } from '@/lib/stripe';
 import { sanityWriteClient } from '@/lib/sanity/writeClient';
 import { emailKey } from '@/lib/stripe/cartReminder';
 import { carrierLabel, trackingUrl } from '@/lib/fulfillment/tracking';
-import { MADE_TO_ORDER_LEAD_TIME } from '@/lib/shop/madeToOrder';
+import { BACKORDER_LINE, MADE_TO_ORDER_LEAD_TIME, MADE_TO_ORDER_LINE } from '@/lib/shop/madeToOrder';
 import { makingTarget } from '@/sanity/tools/orders/data';
 
 /**
@@ -26,6 +26,8 @@ export interface CustomerOrder {
     engraving?: string;
     customerNotes?: string;
     madeToOrder?: boolean;
+    /** The lead-time line shown at checkout, when it was the product's own wording. */
+    leadTimeQuoted?: string;
   }[];
   totalGBP?: string;
   shipsTo?: string;
@@ -104,6 +106,8 @@ interface OrderDoc {
     sku?: string;
     quantity?: number;
     madeToOrder?: boolean;
+    backorder?: boolean;
+    leadTime?: string;
     customSize?: string;
     engraving?: string;
     largeSizeGBP?: number;
@@ -132,7 +136,7 @@ export async function customerContext(email: string): Promise<CustomerContext> {
         orderNumber, status, source, stripeSessionId, totalGBP, createdAt,
         "carrier": fulfillment.carrier, "tracking": fulfillment.trackingNumber,
         "shippedAt": fulfillment.shippedAt, "targetShipDate": fulfillment.targetShipDate,
-        lines[]{ titleSnapshot, sku, quantity, madeToOrder, customSize, engraving, largeSizeGBP, notes },
+        lines[]{ titleSnapshot, sku, quantity, madeToOrder, backorder, leadTime, customSize, engraving, largeSizeGBP, notes },
         "bespoke": select(source == "payment_link" && defined(orderNumber) =>
           *[_type == "bespokeOrder" && orderNumber == ^.orderNumber][0]{ size, engraving, description, title })
       },
@@ -145,7 +149,8 @@ export async function customerContext(email: string): Promise<CustomerContext> {
 
   const out: CustomerOrder[] = orders.map((o) => {
     const bespoke = o.source === 'payment_link';
-    const making = bespoke || (o.lines ?? []).some((l) => l.madeToOrder);
+    // A backordered piece is made to order too.
+    const making = bespoke || (o.lines ?? []).some((l) => l.madeToOrder || l.backorder);
     const place = o.stripeSessionId ? where.get(o.stripeSessionId) : undefined;
     const items: CustomerOrder['items'] = (o.lines ?? []).map((l) => ({
       title: l.titleSnapshot || l.sku || 'Item',
@@ -154,7 +159,11 @@ export async function customerContext(email: string): Promise<CustomerContext> {
       largerSize: l.largeSizeGBP ? true : undefined,
       engraving: l.engraving || (bespoke ? o.bespoke?.engraving : undefined) || undefined,
       customerNotes: l.notes || undefined,
-      madeToOrder: l.madeToOrder || bespoke || undefined,
+      madeToOrder: l.madeToOrder || l.backorder || bespoke || undefined,
+      leadTimeQuoted:
+        l.leadTime && l.leadTime !== MADE_TO_ORDER_LINE && l.leadTime !== BACKORDER_LINE
+          ? l.leadTime
+          : undefined,
     }));
     if (bespoke && items.length === 0) {
       items.push({
