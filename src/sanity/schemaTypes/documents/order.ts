@@ -119,6 +119,18 @@ export const order = defineType({
             }),
             defineField({ name: 'madeToOrder', title: 'Made to order', type: 'boolean' }),
             defineField({
+              name: 'backorder',
+              title: 'Backordered (sold past stock, made to order)',
+              type: 'boolean',
+              readOnly: true,
+            }),
+            defineField({
+              name: 'leadTime',
+              title: 'Lead time quoted',
+              type: 'string',
+              readOnly: true,
+            }),
+            defineField({
               name: 'customSize',
               title: 'Custom size (made to order)',
               type: 'string',

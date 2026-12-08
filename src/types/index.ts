@@ -197,6 +197,10 @@ export interface CartLine {
   largeSizeGBP?: number;
   /** Made-to-order rings only: changes already agreed with the studio. */
   notes?: string;
+  /** Allow Backorder on and none left when added: made to order like madeToOrder. */
+  backorder?: boolean;
+  /** Made-to-order and backordered lines: the lead-time line shown when added. */
+  leadTime?: string;
 }
 
 /** Payload the client posts to POST /api/checkout. */
@@ -217,4 +221,5 @@ export interface FulfillmentLine {
   s?: string; // custom size, made-to-order lines only
   e?: string; // engraving, made-to-order rings only (notes travel in metadata `n<index>`)
   x?: number; // larger-size surcharge charged per piece (pence), made-to-order rings only
+  b?: 1; // backordered: Allow Backorder on and not enough in stock at checkout
 }

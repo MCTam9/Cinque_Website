@@ -134,6 +134,10 @@ export const variant = defineType({
       title: 'Allow Backorder',
       type: 'boolean',
       initialValue: false,
+      description:
+        'Keeps selling this size when its stock runs out. With none left, the site says ' +
+        '"Currently out of stock. We’ll make yours to order and ship in 8–12 weeks" ' +
+        '(or the product’s own made-to-order message).',
     }),
     defineField({
       name: 'madeToOrder',

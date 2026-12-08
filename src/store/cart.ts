@@ -44,7 +44,15 @@ export const useCart = create<CartState>()(
           if (state.lines.some((l) => cartLineId(l) === id)) {
             return {
               lines: state.lines.map((l) =>
-                cartLineId(l) === id ? { ...l, quantity: l.quantity + line.quantity } : l
+                // The newest lead time wins: stock may have run out since.
+                cartLineId(l) === id
+                  ? {
+                      ...l,
+                      quantity: l.quantity + line.quantity,
+                      backorder: line.backorder,
+                      leadTime: line.leadTime,
+                    }
+                  : l
               ),
             };
           }

@@ -132,7 +132,7 @@ export default function CartView({
                   <P1>{l.title}</P1>
                   <P2 className="text-oslo">{l.sku}</P2>
                   <P2 className="text-graphite">
-                    {l.madeToOrder ? MADE_TO_ORDER_LINE : IN_STOCK_LINE}
+                    {l.leadTime ?? (l.madeToOrder ? MADE_TO_ORDER_LINE : IN_STOCK_LINE)}
                   </P2>
                   {l.customSize && <P2 className="text-graphite">Size {l.customSize}</P2>}
                   {/* One row per priced item, amounts right-aligned with the line total. */}

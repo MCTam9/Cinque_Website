@@ -8,7 +8,13 @@ import { sanityWriteClient } from '@/lib/sanity/writeClient';
 import { urlFor } from '@/lib/sanity/image';
 import { formatLabel } from '@/lib/products';
 import { sendCartReminder } from '@/lib/fulfillment/email';
-import { ENGRAVING_PRICE_PENCE, lineTotalGBP } from '@/lib/shop/madeToOrder';
+import {
+  ENGRAVING_PRICE_PENCE,
+  backorderLine,
+  isBackorder,
+  lineTotalGBP,
+  madeToOrderLine,
+} from '@/lib/shop/madeToOrder';
 import { largeSizesOf, ringSizeCharge } from '@/lib/shop/ringSizes';
 import type { CartLine, FulfillmentLine } from '@/types';
 
@@ -89,10 +95,11 @@ export async function cartFromSession(session: Stripe.Checkout.Session): Promise
   for (const [i, fl] of fls.entries()) {
     const doc = await sanityWriteClient.fetch(
       `*[_type == "product" && _id == $pid][0]{
-        _id, title, status, category, offerEngraving,
+        _id, title, status, category, offerEngraving, madeToOrderMessage,
         "image": images[0],
         "variant": variants[_key == $vkey][0]{
-          _key, sku, priceGBP, madeToOrder, metalType, largeSizesUpTo, largeSizeSurchargeGBP
+          _key, sku, priceGBP, madeToOrder, allowBackorder, stockQuantity, metalType,
+          largeSizesUpTo, largeSizeSurchargeGBP
         }
       }`,
       { pid: fl.p, vkey: fl.v },
@@ -105,6 +112,13 @@ export async function cartFromSession(session: Stripe.Checkout.Session): Promise
       ring && size ? ringSizeCharge(size, largeSizesOf(doc.category, doc.variant)).surchargeGBP : 0;
     const engraving = ring && doc.offerEngraving ? fl.e : undefined;
     const notes = ring ? session.metadata?.[`n${i}`] : undefined;
+    // Stock may have run out (or come back) since: quote today's lead time.
+    const backorder = isBackorder(doc.variant, fl.q);
+    const leadTime = mto
+      ? madeToOrderLine(doc.madeToOrderMessage)
+      : backorder
+        ? backorderLine(doc.madeToOrderMessage)
+        : undefined;
     lines.push({
       productId: doc._id,
       variantKey: doc.variant._key,
@@ -117,6 +131,8 @@ export async function cartFromSession(session: Stripe.Checkout.Session): Promise
       ...(largeSizeGBP ? { largeSizeGBP } : {}),
       ...(engraving ? { engraving, engravingGBP: ENGRAVING_PRICE_PENCE } : {}),
       ...(notes ? { notes } : {}),
+      ...(backorder ? { backorder: true } : {}),
+      ...(leadTime ? { leadTime } : {}),
     });
   }
   return lines;

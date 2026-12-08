@@ -67,6 +67,7 @@ export const productBySlugQuery = groq`
     edition,
     ringOccasions,
     offerEngraving,
+    madeToOrderMessage,
     description,
     careInstructions,
     "images": images[]{ alt, asset, crop, hotspot },
@@ -92,6 +93,7 @@ export const variantForCheckoutQuery = groq`
     status,
     category,
     offerEngraving,
+    madeToOrderMessage,
     "variant": variants[_key == $variantKey][0]{
       _key, sku, priceGBP, stripeProductId, stripePriceId, stockQuantity, allowBackorder,
       madeToOrder, metalType, largeSizesUpTo, largeSizeSurchargeGBP
