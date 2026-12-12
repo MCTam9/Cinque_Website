@@ -10,7 +10,6 @@ export const product = defineType({
   groups: [
     { name: 'content', title: 'Content', default: true },
     { name: 'variants', title: 'Variants & Pricing' },
-    { name: 'production', title: 'Production (Internal)' },
   ],
   fields: [
     defineField({
@@ -226,12 +225,6 @@ export const product = defineType({
       group: 'variants',
       of: [defineArrayMember({ type: 'variant' })],
       validation: (rule) => rule.required().min(1),
-    }),
-    defineField({
-      name: 'productionNotes',
-      title: 'Production Notes',
-      type: 'productionNotes',
-      group: 'production',
     }),
   ],
   preview: {
