@@ -26,10 +26,11 @@ import { IN_STOCK_DISPATCH_DAYS } from '@/lib/shop/shipping';
  * If you add a field, ask first whether you would be happy posting its value
  * publicly. If not, it belongs in Stripe.
  *
- * One deliberate, owner-approved exception (October 2026): a made-to-order
- * ring's engraving text and notes are kept on its order line, because the
- * workshop works from them. They can contain names, so they lean on the
- * dotted id above to stay token-only — another reason never to change it.
+ * Two deliberate, owner-approved exceptions: a made-to-order ring's engraving
+ * text and notes are kept on its order line (October 2026), and the order's
+ * own Internal Notes hold the owner's per-customer requirements (December
+ * 2026), because the workshop works from them. They can contain names, so
+ * they lean on the dotted id above to stay token-only — another reason never to change it.
  */
 export const order = defineType({
   name: 'order',
@@ -231,11 +232,13 @@ export const order = defineType({
     }),
     defineField({
       name: 'notes',
-      title: 'Internal Notes',
+      title: 'Internal Notes (private)',
       type: 'text',
       rows: 3,
       description:
-        'Publicly readable \u2014 keep to fulfilment notes. Never paste a customer\u2019s name, address or contact details here.',
+        // Private: orders have dotted ids (`order.<sessionId>`), which Sanity
+        // serves only with a token. See the note at the top of this file.
+        '\u{1F512} Private \u2014 only visible to people signed in to this Studio. Use it for this customer\u2019s requirements (sizing, finish, timing, anything agreed). Their address and contact details are already in Stripe, so there\u2019s no need to copy them here.',
     }),
     defineField({
       name: 'createdAt',
