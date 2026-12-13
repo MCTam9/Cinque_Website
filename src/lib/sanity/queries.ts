@@ -1,8 +1,8 @@
 import { groq } from 'next-sanity';
 
 /**
- * GROQ queries for the storefront. Only public fields are projected —
- * internal `productionNotes` are intentionally excluded from public reads.
+ * GROQ queries for the storefront. Only public fields are projected.
+ * (Internal production notes live in private `productNotes.*` documents.)
  */
 
 /**

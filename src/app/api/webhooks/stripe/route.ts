@@ -22,6 +22,7 @@ import {
 } from '@/lib/shop/madeToOrder';
 import { addressWarning, importChargesNoticeFor } from '@/lib/shop/shipping';
 import type { FulfillmentLine } from '@/types';
+import { STRIPE_EVENT_ID_PREFIX } from '@/lib/stripe/eventLedger';
 
 // Stripe signature verification uses Node crypto — Edge would break it.
 export const runtime = 'nodejs';
@@ -51,8 +52,12 @@ export async function POST(req: Request) {
 
   // ── Idempotency: Stripe delivers at-least-once and retries on non-2xx.
   // If we've already recorded this event, acknowledge and stop.
+  // The ledger id is dotted (STRIPE_EVENT_ID_PREFIX) so the record is token-only
+  // in the public dataset; events recorded before December 2026 may still sit
+  // under the bare event id, so check both.
+  const ledgerId = `${STRIPE_EVENT_ID_PREFIX}${event.id}`;
   try {
-    const already = await sanityWriteClient.getDocument(event.id);
+    const already = (await sanityWriteClient.getDocuments([ledgerId, event.id])).some(Boolean);
     if (already) {
       return NextResponse.json({ received: true, duplicate: true });
     }
@@ -82,7 +87,7 @@ export async function POST(req: Request) {
     // Record the event AFTER successful handling so a mid-run failure lets
     // Stripe retry. (Narrow duplicate-delivery race is acceptable for v1.)
     await sanityWriteClient.createOrReplace({
-      _id: event.id,
+      _id: ledgerId,
       _type: 'stripeEvent',
       type: event.type,
       processedAt: new Date().toISOString(),
