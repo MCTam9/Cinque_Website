@@ -1,7 +1,6 @@
 import type { StructureResolver } from 'sanity/structure';
 import { BESPOKE_ID_PREFIX } from '@/lib/shop/bespoke';
 import { OrdersTablePane } from './tools/orders';
-import { PRODUCT_NOTES_ID_PREFIX, PRODUCT_NOTES_TEMPLATE } from './schemaTypes/documents/productNotes';
 
 /**
  * Custom desk structure — action-oriented so a non-technical owner opens the
@@ -78,23 +77,6 @@ export const structure: StructureResolver = (S) =>
             .filter(
               '_type == "product" && count(variants[!(allowBackorder == true) && stockQuantity <= coalesce(lowStockThreshold, 0)]) > 0'
             )
-        ),
-      // Internal notes per product. Listed by product; each opens that
-      // product's private `productNotes.<productId>` document (dotted id =
-      // token-only), created on first edit. See productNotes.ts.
-      S.listItem()
-        .title('🔒 Production notes')
-        .id('productionNotes')
-        .child(
-          S.documentTypeList('product')
-            .title('Production notes')
-            .child((id) => {
-              const productId = id.replace(/^drafts\./, '');
-              return S.document()
-                .schemaType('productNotes')
-                .documentId(`${PRODUCT_NOTES_ID_PREFIX}${productId}`)
-                .initialValueTemplate(PRODUCT_NOTES_TEMPLATE, { productId });
-            })
         ),
 
       // ── Website: what customers see ──

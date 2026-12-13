@@ -18,7 +18,6 @@ import { abandonedCheckout, cartReminder, reminderOptOut } from './documents/aba
 import { bespokeOrder } from './documents/bespokeOrder';
 import { announcement } from './documents/announcement';
 import { enquiry } from './documents/enquiry';
-import { productNotes } from './documents/productNotes';
 
 export const schemaTypes: SchemaTypeDefinition[] = [
   // objects
@@ -40,5 +39,4 @@ export const schemaTypes: SchemaTypeDefinition[] = [
   reminderOptOut,
   cartReminder,
   enquiry,
-  productNotes,
 ];
