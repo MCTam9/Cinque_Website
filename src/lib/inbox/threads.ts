@@ -78,26 +78,53 @@ export function groupThreads(all: IndexedMessage[]): MailIndex {
   }
 
   const own = ownAddress();
+  const ownLower = own.toLowerCase();
+  const participantOf = (m: IndexedMessage): Address | null => {
+    if (m.box === 'inbox') return !isAutomated(m) ? customerOf(m, own) : null;
+    return m.to.find((t) => t.address && t.address.toLowerCase() !== ownLower) ?? null;
+  };
+
   const threads: Thread[] = [];
-  for (const msgs of groups.values()) {
-    msgs.sort((a, b) => a.date - b.date);
-    const first = msgs.find((m) => m.box !== 'drafts') ?? msgs[0];
-    const rootId = first.references[0] ?? first.inReplyTo ?? first.messageId;
-    const inbound = msgs.filter((m) => m.box === 'inbox' && !isAutomated(m) && customerOf(m, own));
-    const sent = msgs.filter((m) => m.box === 'sent');
-    const lastInbound = inbound.at(-1);
-    const customer =
-      (lastInbound && customerOf(lastInbound, own)) ??
-      sent.at(-1)?.to.find((t) => t.address && t.address.toLowerCase() !== own.toLowerCase()) ??
-      null;
-    threads.push({
-      key: hashId(rootId),
-      messages: msgs,
-      inbound,
-      sent,
-      drafts: msgs.filter((m) => m.box === 'drafts'),
-      customer,
-    });
+  for (const rawMsgs of groups.values()) {
+    rawMsgs.sort((a, b) => a.date - b.date);
+
+    // Partition by external participant email so a third party sending forged
+    // `In-Reply-To` / `References` headers can never merge into another
+    // customer's conversation or overwrite `thread.customer`.
+    const canonicalEmail = rawMsgs
+      .map((m) => participantOf(m)?.address?.toLowerCase())
+      .find((a): a is string => Boolean(a));
+    const buckets = new Map<string, IndexedMessage[]>();
+    for (const m of rawMsgs) {
+      const addr = participantOf(m)?.address?.toLowerCase();
+      const bucketKey = !addr || addr === canonicalEmail ? '__canonical__' : addr;
+      buckets.set(bucketKey, [...(buckets.get(bucketKey) ?? []), m]);
+    }
+
+    for (const [bucketKey, msgs] of buckets) {
+      const first = msgs.find((m) => m.box !== 'drafts') ?? msgs[0];
+      // Preserve the root key for the canonical thread; isolate split-out
+      // foreign senders under their own messageId instead of the forged ref.
+      const rootId =
+        bucketKey === '__canonical__'
+          ? (first.references[0] ?? first.inReplyTo ?? first.messageId)
+          : first.messageId;
+      const inbound = msgs.filter((m) => m.box === 'inbox' && !isAutomated(m) && customerOf(m, own));
+      const sent = msgs.filter((m) => m.box === 'sent');
+      const lastInbound = inbound.at(-1);
+      const customer =
+        (lastInbound && customerOf(lastInbound, own)) ??
+        sent.at(-1)?.to.find((t) => t.address && t.address.toLowerCase() !== ownLower) ??
+        null;
+      threads.push({
+        key: hashId(rootId),
+        messages: msgs,
+        inbound,
+        sent,
+        drafts: msgs.filter((m) => m.box === 'drafts'),
+        customer,
+      });
+    }
   }
 
   const byKey = new Map(threads.map((t) => [t.key, t]));

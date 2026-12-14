@@ -9,14 +9,30 @@ import { publicEnv } from '@/lib/env';
 
 const ALLOWED_ROLES = new Set(['administrator', 'editor']);
 const CACHE_MS = 5 * 60_000;
+const MAX_CACHED_USERS = 200;
 
 // Per-instance: a few minutes keeps the Admin's live refreshes cheap.
 const userCache = new Map<string, number>(); // token → allowed until
+
+function rememberEditor(token: string, until: number): void {
+  const now = Date.now();
+  if (userCache.size >= MAX_CACHED_USERS) {
+    for (const [k, exp] of userCache) {
+      if (exp <= now) userCache.delete(k);
+    }
+    if (userCache.size >= MAX_CACHED_USERS) {
+      const oldest = userCache.keys().next().value;
+      if (oldest !== undefined) userCache.delete(oldest);
+    }
+  }
+  userCache.set(token, until);
+}
 
 /** True when `token` belongs to a person on this project who may edit orders. */
 export async function isStudioEditor(token: string): Promise<boolean> {
   const until = userCache.get(token);
   if (until && until > Date.now()) return true;
+  if (until) userCache.delete(token);
   const res = await fetch(
     `https://${publicEnv.NEXT_PUBLIC_SANITY_PROJECT_ID}.api.sanity.io/v2021-06-07/users/me`,
     { headers: { Authorization: `Bearer ${token}` }, cache: 'no-store' }
@@ -32,7 +48,7 @@ export async function isStudioEditor(token: string): Promise<boolean> {
     // API (robot) tokens report this provider; only real logins get in.
     me?.provider !== 'sanity-token' &&
     (me?.roles ?? []).some((r) => ALLOWED_ROLES.has(r.name ?? ''));
-  if (allowed) userCache.set(token, Date.now() + CACHE_MS);
+  if (allowed) rememberEditor(token, Date.now() + CACHE_MS);
   return allowed;
 }
 

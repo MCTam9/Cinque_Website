@@ -29,6 +29,7 @@ export const dynamic = 'force-dynamic';
 const MAX_SESSIONS = 150;
 const STRIPE_CONCURRENCY = 5;
 const CACHE_MS = 5 * 60_000;
+const MAX_CACHED_SESSIONS = 1_000;
 
 const bodySchema = z.object({
   sessionIds: z
@@ -63,8 +64,10 @@ function unpaidLines(session: Stripe.Checkout.Session): AdminCustomer['lines'] {
 }
 
 async function customerFor(id: string): Promise<AdminCustomer | null> {
+  const now = Date.now();
   const hit = sessionCache.get(id);
-  if (hit && Date.now() - hit.at < CACHE_MS) return hit.data;
+  if (hit && now - hit.at < CACHE_MS) return hit.data;
+  if (hit) sessionCache.delete(id);
   try {
     const session = await stripe.checkout.sessions.retrieve(id, {
       expand: ['shipping_cost.shipping_rate'],
@@ -78,6 +81,15 @@ async function customerFor(id: string): Promise<AdminCustomer | null> {
       shippingService: (rate && typeof rate === 'object' ? rate.display_name : null) ?? null,
       ...(session.status !== 'complete' ? { lines: unpaidLines(session) } : {}),
     };
+    if (sessionCache.size >= MAX_CACHED_SESSIONS) {
+      for (const [k, entry] of sessionCache) {
+        if (now - entry.at >= CACHE_MS) sessionCache.delete(k);
+      }
+      if (sessionCache.size >= MAX_CACHED_SESSIONS) {
+        const oldest = sessionCache.keys().next().value;
+        if (oldest !== undefined) sessionCache.delete(oldest);
+      }
+    }
     sessionCache.set(id, { at: Date.now(), data });
     return data;
   } catch {

@@ -28,6 +28,8 @@ import { STRIPE_EVENT_ID_PREFIX } from '@/lib/stripe/eventLedger';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
+const SAFE_KEY_RE = /^[A-Za-z0-9_-]+$/;
+
 export async function POST(req: Request) {
   const signature = req.headers.get('stripe-signature');
   if (!signature) {
@@ -197,10 +199,10 @@ async function handleCheckoutCompleted(sessionStub: Stripe.Checkout.Session) {
         : undefined;
     orderLines.push({
       // Indexed: two sizes of one made-to-order variant are two lines.
-      _key: `${fl.p}-${fl.v}-${i}`,
+      _key: `${doc._id}-${doc.variant._key}-${i}`,
       _type: 'orderLine',
-      product: { _type: 'reference', _ref: fl.p, _weak: true },
-      variantKey: fl.v,
+      product: { _type: 'reference', _ref: doc._id, _weak: true },
+      variantKey: doc.variant._key as string,
       sku: doc.variant.sku as string,
       // With the material and stocked size when they tell this piece apart.
       titleSnapshot: [doc.title as string, variantDetail(doc.variant, doc.variants ?? [])]
@@ -312,7 +314,7 @@ async function handleCheckoutCompleted(sessionStub: Stripe.Checkout.Session) {
   // Made-to-order pieces are never stock-tracked, so they are skipped.
   for (const l of orderLines) {
     // Made to order, or bespoke (no shop product): nothing to deduct.
-    if (!l.product || l.madeToOrder) continue;
+    if (!l.product || l.madeToOrder || !l.variantKey || !SAFE_KEY_RE.test(l.variantKey)) continue;
     tx.patch(l.product._ref, (p) =>
       p.dec({ [`variants[_key=="${l.variantKey}"].stockQuantity`]: l.quantity })
     );
@@ -465,7 +467,7 @@ async function handleChargeRefunded(charge: Stripe.Charge) {
   for (const l of order.lines ?? []) {
     const qty = l.quantity ?? 0;
     // Made-to-order pieces were never taken from stock, so nothing goes back.
-    if (l.pid && l.variantKey && qty > 0 && !l.madeToOrder) {
+    if (l.pid && l.variantKey && SAFE_KEY_RE.test(l.variantKey) && qty > 0 && !l.madeToOrder) {
       tx.patch(l.pid, (p) =>
         p.inc({ [`variants[_key=="${l.variantKey}"].stockQuantity`]: qty })
       );

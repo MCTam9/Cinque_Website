@@ -1,3 +1,4 @@
+import 'server-only';
 import { createClient } from 'next-sanity';
 import { publicEnv, SANITY_API_VERSION } from '@/lib/env';
 

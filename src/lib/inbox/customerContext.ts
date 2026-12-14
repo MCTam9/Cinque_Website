@@ -4,7 +4,6 @@ import { sanityWriteClient } from '@/lib/sanity/writeClient';
 import { emailKey } from '@/lib/stripe/cartReminder';
 import { carrierLabel, trackingUrl } from '@/lib/fulfillment/tracking';
 import { BACKORDER_LINE, MADE_TO_ORDER_LEAD_TIME, MADE_TO_ORDER_LINE } from '@/lib/shop/madeToOrder';
-import { makingTarget } from '@/sanity/tools/orders/data';
 
 /**
  * What the inbox agent may know about the person who wrote in: their own
@@ -33,8 +32,6 @@ export interface CustomerOrder {
   shipsTo?: string;
   /** For made-to-order pieces: what the customer was told (8–12 weeks from payment). */
   quotedDispatchWindow?: string;
-  /** The studio's internal ship-by target. Never quote it as a promise. */
-  internalShipBy?: string;
   shippedOn?: string;
   carrier?: string;
   trackingUrl?: string | null;
@@ -43,8 +40,15 @@ export interface CustomerOrder {
 export interface CustomerContext {
   /** True when nothing at all was found for this address. */
   newCustomer: boolean;
+  /** False when the sender's email is unverified (e.g. unauthenticated contact form or failed DMARC/SPF). */
+  emailVerified?: boolean;
   orders: CustomerOrder[];
   unpaidCheckouts: { startedOn?: string; items: string[]; paidLater: boolean }[];
+}
+
+/** Empty context returned when the sender address has not been proven authentic. */
+export function unverifiedCustomerContext(): CustomerContext {
+  return { newCustomer: false, emailVerified: false, orders: [], unpaidCheckouts: [] };
 }
 
 const pounds = (pence?: number) =>
@@ -185,7 +189,6 @@ export async function customerContext(email: string): Promise<CustomerContext> {
       ...(making && o.createdAt && !o.shippedAt
         ? {
             quotedDispatchWindow: `${MADE_TO_ORDER_LEAD_TIME} from payment: ${addWeeks(o.createdAt, 8)} to ${addWeeks(o.createdAt, 12)}`,
-            internalShipBy: o.targetShipDate || makingTarget(o.createdAt),
           }
         : {}),
       shippedOn: day(o.shippedAt),
@@ -206,6 +209,7 @@ export async function customerContext(email: string): Promise<CustomerContext> {
 
   return {
     newCustomer: out.length === 0 && unpaidCheckouts.length === 0,
+    emailVerified: true,
     orders: out,
     unpaidCheckouts,
   };

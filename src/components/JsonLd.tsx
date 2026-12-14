@@ -17,8 +17,9 @@ export default function JsonLd({ data }: { data: Record<string, unknown> }) {
   return (
     <script
       type="application/ld+json"
-      // Structured data is our own trusted, serialized object — not user HTML.
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(data) }}
+      // Escape `<` as `\u003c` (valid JSON, identical parsed value) so a literal
+      // `</script>` or `<!--` in any CMS field can never close the tag early.
+      dangerouslySetInnerHTML={{ __html: JSON.stringify(data).replace(/</g, '\\u003c') }}
     />
   );
 }

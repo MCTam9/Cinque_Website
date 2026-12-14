@@ -34,10 +34,15 @@ export function rateLimit(
 ): boolean {
   const now = Date.now();
 
-  if (buckets.size >= MAX_TRACKED) evictExpired(now);
-
   const bucket = buckets.get(key);
   if (!bucket || bucket.resetAt <= now) {
+    if (buckets.size >= MAX_TRACKED) {
+      evictExpired(now);
+      if (buckets.size >= MAX_TRACKED) {
+        const oldest = buckets.keys().next().value;
+        if (oldest !== undefined) buckets.delete(oldest);
+      }
+    }
     buckets.set(key, { count: 1, resetAt: now + windowMs });
     return false;
   }

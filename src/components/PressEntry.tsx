@@ -4,6 +4,7 @@ import Image from 'next/image';
 import { H2, H3, P1 } from '@/components/typography';
 import { PortableText } from '@/components/PortableText';
 import { formatLabel } from '@/lib/products';
+import { safeHttpUrl } from '@/lib/safeHref';
 import { urlFor } from '@/lib/sanity/image';
 import type { SanityImageRef } from '@/types';
 
@@ -76,6 +77,7 @@ export function PressEntry({
       alt: img.alt || formatLabel(ex.title),
     }));
   const date = [formatDay(ex.startDate), formatDay(ex.endDate)].filter(Boolean).join(' – ');
+  const externalUrl = safeHttpUrl(ex.externalUrl);
 
   const meta = (
     <dl className="flex justify-between gap-[20px] type-p1">
@@ -125,10 +127,10 @@ export function PressEntry({
               <PortableText value={ex.description as never} />
             </div>
           )}
-          {ex.externalUrl && (
+          {externalUrl && (
             <P1>
               <a
-                href={ex.externalUrl}
+                href={externalUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="underline underline-offset-4 hover:text-redcurrent"

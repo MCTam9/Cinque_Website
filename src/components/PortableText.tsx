@@ -3,6 +3,7 @@ import {
   type PortableTextComponents,
 } from '@portabletext/react';
 import type { PortableTextBlock } from '@portabletext/types';
+import { safeHref } from '@/lib/safeHref';
 
 /**
  * Safe rich-text renderer for Sanity Portable Text.
@@ -14,9 +15,10 @@ import type { PortableTextBlock } from '@portabletext/types';
 
 export const components: PortableTextComponents = {
   marks: {
-    // Renders standard link annotations. External links open in a new tab.
+    // Renders standard link annotations. External links open in a new tab;
+    // disallowed schemes (e.g. `javascript:`) collapse to `#`.
     link: ({ value, children }) => {
-      const href = (value?.href as string) || '#';
+      const href = safeHref(value?.href as string | undefined) ?? '#';
       const external = /^https?:\/\//i.test(href);
       return (
         <a

@@ -50,6 +50,7 @@ export const AGENT_DRAFT_HEADER = 'x-cinque-agent-draft';
 const INDEX_HEADERS = [
   'references',
   'in-reply-to',
+  'authentication-results',
   'list-unsubscribe',
   'list-id',
   'auto-submitted',
@@ -72,7 +73,13 @@ function parseHeaders(raw?: Buffer): Record<string, string> {
     .replace(/\r?\n[ \t]+/g, ' ')
     .split(/\r?\n/)) {
     const i = line.indexOf(':');
-    if (i > 0) out[line.slice(0, i).trim().toLowerCase()] = line.slice(i + 1).trim();
+    if (i > 0) {
+      const name = line.slice(0, i).trim().toLowerCase();
+      // The receiving MTA prepends its Authentication-Results at the top; keep
+      // the first so a sender-supplied header lower down can never overwrite it.
+      if (name === 'authentication-results' && name in out) continue;
+      out[name] = line.slice(i + 1).trim();
+    }
   }
   return out;
 }

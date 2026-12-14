@@ -86,6 +86,7 @@ export async function syncProduct(body: SanityWebhookBody): Promise<number> {
 
   const tx = sanityWriteClient.transaction();
   for (const p of patches) {
+    if (!/^[A-Za-z0-9_-]+$/.test(p._key)) continue;
     const set: Record<string, string> = {};
     if (p.stripeProductId) {
       set[`variants[_key=="${p._key}"].stripeProductId`] = p.stripeProductId;

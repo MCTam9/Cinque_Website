@@ -1,7 +1,7 @@
 import 'server-only';
 import { CHRISTMAS_CUTOFF_LABEL, MADE_TO_ORDER_LEAD_TIME } from '@/lib/shop/madeToOrder';
 import { AGENT_DRAFT_HEADER, Mailbox, type IndexedMessage } from './imap';
-import { isContactForm, orderAlertNumber } from './filters';
+import { hasFailedSenderAuth, isContactForm, orderAlertNumber } from './filters';
 import { sanityWriteClient } from '@/lib/sanity/writeClient';
 import { draftMime, newText, replySubject } from './text';
 import {
@@ -25,7 +25,12 @@ import {
   type EnquiryTopic,
   type FollowUpReason,
 } from './enquiries';
-import { customerContext, orderedSince, type CustomerContext } from './customerContext';
+import {
+  customerContext,
+  orderedSince,
+  unverifiedCustomerContext,
+  type CustomerContext,
+} from './customerContext';
 import { isSealedUnchanged, issueTicket, sealDraft } from './auth';
 
 /**
@@ -250,6 +255,20 @@ function customerFirstName(t: Thread): string | undefined {
   );
 }
 
+/**
+ * Whether the thread proves the sender actually controls `thread.customer`:
+ * a direct inbound email passing SPF/DMARC, a paid Stripe order alert from our
+ * own webhook, or an existing conversation the studio has already replied to.
+ * Unauthenticated contact-form submissions carry an arbitrary `Reply-To`, so on
+ * their own they must not unlock order lookups for that address.
+ */
+function hasVerifiedCustomerSender(t: Thread, own: string): boolean {
+  if (t.sent.length > 0) return true;
+  return t.inbound.some(
+    (m) => !hasFailedSenderAuth(m) && (!isContactForm(m, own) || Boolean(orderAlertNumber(m, own)))
+  );
+}
+
 async function payload(
   mb: Mailbox,
   r: Pick<Resolved, 'thread' | 'target' | 'doc' | 'reason'>,
@@ -279,6 +298,7 @@ async function payload(
     );
   }
   const firstInbound = r.thread.inbound[0];
+  const verifiedSender = hasVerifiedCustomerSender(r.thread, own);
   return {
     id,
     kind: parseItemId(id)!.kind,
@@ -288,7 +308,9 @@ async function payload(
     viaContactForm: Boolean(firstInbound && isContactForm(firstInbound, own)),
     orderAlert: Boolean(orderAlertNumber(r.target, own)),
     thread,
-    customer: await customerContext(r.thread.customer!.address!),
+    customer: verifiedSender
+      ? await customerContext(r.thread.customer!.address!)
+      : unverifiedCustomerContext(),
     enquiry: r.doc
       ? {
           status: r.doc.status,

@@ -1,8 +1,11 @@
 import { NextResponse } from 'next/server';
 import { stripe } from '@/lib/stripe';
+import { rateLimit, clientIp } from '@/lib/rateLimit';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
+
+const SESSION_ID_RE = /^cs_(live|test)_[A-Za-z0-9]+$/;
 
 /**
  * Mask an address for display: `jane.doe@gmail.com` → `j•••@gmail.com`.
@@ -30,11 +33,15 @@ function maskEmail(email: string): string {
  * which is authenticated.
  */
 export async function GET(req: Request) {
+  if (rateLimit(`checkout-session:${clientIp(req)}`, { windowMs: 60_000, max: 30 })) {
+    return NextResponse.json({ error: 'Too many requests.' }, { status: 429 });
+  }
+
   const { searchParams } = new URL(req.url);
   const sessionId = searchParams.get('session_id');
 
-  if (!sessionId) {
-    return NextResponse.json({ error: 'Missing session_id.' }, { status: 400 });
+  if (!sessionId || !SESSION_ID_RE.test(sessionId)) {
+    return NextResponse.json({ error: 'Invalid or missing session_id.' }, { status: 400 });
   }
 
   try {

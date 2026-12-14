@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { stripe } from '@/lib/stripe';
 import { cartFromSession, verifyRestore } from '@/lib/stripe/cartReminder';
+import { rateLimit, clientIp } from '@/lib/rateLimit';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -14,6 +15,9 @@ export const dynamic = 'force-dynamic';
  * checkout can fill it in; the link was sent to that address.
  */
 export async function GET(req: Request) {
+  if (rateLimit(`cart-restore:${clientIp(req)}`, { windowMs: 60_000, max: 20 })) {
+    return NextResponse.json({ error: 'Too many requests.' }, { status: 429 });
+  }
   const { searchParams } = new URL(req.url);
   const sessionId = searchParams.get('s') ?? '';
   if (

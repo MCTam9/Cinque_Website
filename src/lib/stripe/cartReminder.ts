@@ -176,9 +176,13 @@ export async function handleCheckoutExpired(session: Stripe.Checkout.Session): P
 
   let reminderSentAt: string | undefined;
   if (!optedOut && !recentlyReminded) {
+    // Strip free-text `notes` from unpaid reminder emails: checkout is
+    // unauthenticated, so arbitrary caller text/URLs must never be relayed from
+    // @cinque.studio to an unverified recipient. (`notes` still restore into
+    // the cart if the recipient clicks their signed restoreUrl.)
     const sent = await sendCartReminder({
       to: email,
-      lines: items,
+      lines: items.map(({ notes: _notes, ...line }) => line),
       restoreUrl: restoreUrl(session.id),
       unsubscribeUrl: unsubscribeUrl(key),
       unsubscribeApiUrl: unsubscribeApiUrl(key),

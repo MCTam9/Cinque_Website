@@ -147,22 +147,26 @@ interface Message {
 }
 
 async function send(args: Message): Promise<SendEmailResult> {
+  const safeArgs: Message = {
+    ...args,
+    subject: args.subject.replace(/[\r\n\u0000-\u001f]+/g, ' ').trim(),
+  };
   const from = serverEnv.EMAIL_FROM;
   const resendKey = serverEnv.RESEND_API_KEY;
   const postmarkToken = serverEnv.POSTMARK_SERVER_TOKEN;
   if (!from || (!resendKey && !postmarkToken)) {
     console.info('[email] not configured — skipping send', {
-      to: args.to,
-      subject: args.subject,
+      to: safeArgs.to,
+      subject: safeArgs.subject,
     });
     return { ok: false, error: 'email not configured' };
   }
   if (resendKey) {
-    const sent = await viaResend(resendKey, from, args);
+    const sent = await viaResend(resendKey, from, safeArgs);
     if (sent.ok || !postmarkToken) return sent;
     console.warn('[email] Resend failed — falling back to Postmark', { error: sent.error });
   }
-  return viaPostmark(postmarkToken!, from, args);
+  return viaPostmark(postmarkToken!, from, safeArgs);
 }
 
 async function viaResend(key: string, from: string, args: Message): Promise<SendEmailResult> {
