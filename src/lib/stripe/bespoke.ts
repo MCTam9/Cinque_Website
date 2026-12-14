@@ -12,7 +12,7 @@ import {
   shippingQuote,
   type ShipCountry,
 } from '@/lib/shop/shipping';
-import { ANY_COUNTRY } from '@/lib/shop/bespoke';
+import { ANY_COUNTRY, BESPOKE_ID_PREFIX } from '@/lib/shop/bespoke';
 
 /**
  * ─────────────────────────────────────────────────────────────
@@ -73,6 +73,12 @@ const sender = () => /^\s*"?([^"<]+?)"?\s*</.exec(serverEnv.EMAIL_FROM ?? '')?.[
 /** Make, or cancel, the Stripe link for a published bespoke entry. */
 export async function syncBespokeOrder(id: string): Promise<string> {
   if (id.startsWith('drafts.') || id.startsWith('versions.')) return 'draft';
+  if (!id.startsWith(BESPOKE_ID_PREFIX)) {
+    // Plain IDs are world-readable in the public dataset; never write a live
+    // payment link onto one.
+    console.error('[bespoke] refusing non-private bespokeOrder id:', id);
+    return 'public id refused';
+  }
   const doc = await sanityWriteClient.getDocument<BespokeDoc>(id);
   if (!doc) return 'missing';
   if (doc.status === 'paid') return 'paid';

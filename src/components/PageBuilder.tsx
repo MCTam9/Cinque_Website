@@ -3,6 +3,7 @@ import Link from 'next/link';
 import type { PortableTextBlock } from '@portabletext/types';
 import type { SanityImageSource } from '@sanity/image-url/lib/types/types';
 import { urlFor } from '@/lib/sanity/image';
+import { isInternalPath, safeHref } from '@/lib/safeHref';
 import { PortableText } from './PortableText';
 
 /**
@@ -63,6 +64,7 @@ function img(source: SanityImage, width: number) {
 // ── Individual block renderers (placeholders) ──────────────────
 
 function Hero({ block }: { block: HeroBlock }) {
+  const ctaHref = safeHref(block.ctaHref);
   return (
     <section data-block="hero" className="flex flex-col gap-[20px]">
       {block.image?.asset && (
@@ -80,14 +82,14 @@ function Hero({ block }: { block: HeroBlock }) {
       {block.heading && <h2 className="type-h2">{block.heading}</h2>}
       {block.subheading && <p className="type-p1 text-oslo">{block.subheading}</p>}
       {block.ctaLabel &&
-        block.ctaHref &&
-        (block.ctaHref.startsWith('/') ? (
-          <Link href={block.ctaHref} className="btn w-fit">
+        ctaHref &&
+        (isInternalPath(ctaHref) ? (
+          <Link href={ctaHref} className="btn w-fit">
             {block.ctaLabel}
           </Link>
         ) : (
           <a
-            href={block.ctaHref}
+            href={ctaHref}
             target="_blank"
             rel="noopener noreferrer"
             className="btn w-fit"

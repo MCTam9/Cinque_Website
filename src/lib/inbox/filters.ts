@@ -88,3 +88,15 @@ export function orderAlertNumber(m: IndexedMessage, ownAddress: string): string 
   if (domainOf(m.from?.address) !== ownDomain(ownAddress)) return null;
   return /^New order (CQ-[A-Z0-9]+-[A-Z0-9]+)\b/.exec(m.subject ?? '')?.[1] ?? null;
 }
+
+/**
+ * True when the receiving MTA's Authentication-Results reports failed sender
+ * authentication (`dmarc=fail`, or `spf=fail` without passing DKIM/DMARC).
+ */
+export function hasFailedSenderAuth(m: IndexedMessage): boolean {
+  const ar = m.headers['authentication-results'];
+  if (!ar) return false;
+  if (/\bdmarc=fail\b/i.test(ar)) return true;
+  if (/\bspf=fail\b/i.test(ar) && !/\b(?:dkim|dmarc)=pass\b/i.test(ar)) return true;
+  return false;
+}

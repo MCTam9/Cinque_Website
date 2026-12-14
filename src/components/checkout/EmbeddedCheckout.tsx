@@ -42,8 +42,8 @@ export function EmbeddedCheckout({
    */
   remind: boolean;
   recoveredFrom?: string | null;
-  /** The open Checkout Session's id, for saving the opt-out onto it. */
-  onSession?: (sessionId: string | null) => void;
+  /** The open Checkout Session's clientSecret, for saving the opt-out onto it. */
+  onSession?: (clientSecret: string | null) => void;
 }) {
   const remindRef = useRef(remind);
   remindRef.current = remind;
@@ -75,7 +75,7 @@ export function EmbeddedCheckout({
         const { clientSecret: secret } = await res.json();
         if (!cancelled) {
           setClientSecret(secret as string);
-          onSession?.((secret as string).split('_secret_')[0]);
+          onSession?.(secret as string);
         }
       } catch (e) {
         if (!cancelled) setError(e instanceof Error ? e.message : 'Checkout failed.');

@@ -57,8 +57,8 @@ export function CheckoutView({
   const [confirmedEmail, setConfirmedEmail] = useState<string | null>(null);
   const [emailError, setEmailError] = useState(false);
   const [recoveredFrom, setRecoveredFrom] = useState<string | null>(null);
-  // The open Stripe session, so the opt-out can be saved onto it in place.
-  const [sessionId, setSessionId] = useState<string | null>(null);
+  // The open Stripe session's secret, so only this browser can toggle its opt-out.
+  const [sessionSecret, setSessionSecret] = useState<string | null>(null);
   const emailId = useId();
 
   // Arriving from a reminder link (or a reload): fill in what we know.
@@ -94,11 +94,11 @@ export function CheckoutView({
 
   const toggleReminder = (optOut: boolean) => {
     setNoReminder(optOut);
-    if (sessionId) {
+    if (sessionSecret) {
       void fetch('/api/checkout/remind', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ sessionId, remind: !optOut }),
+        body: JSON.stringify({ clientSecret: sessionSecret, remind: !optOut }),
       }).catch(() => {});
     }
   };
@@ -268,7 +268,7 @@ export function CheckoutView({
               email={confirmedEmail}
               remind={!noReminder}
               recoveredFrom={recoveredFrom}
-              onSession={setSessionId}
+              onSession={setSessionSecret}
             />
           )}
         </>

@@ -60,13 +60,38 @@ const escapeHtml = (s: string) =>
 /** A web address, less any closing punctuation after it. */
 const URL_RE = /https?:\/\/[^\s<>"]*[^\s<>".,;:!?)\]'’]/g;
 
-/** One line as HTML: escaped (so "<a@b.com>" stays visible), web addresses linked. */
+/**
+ * Only linkify domains the studio legitimately links to (the storefront, its
+ * Instagram, and known parcel couriers). Arbitrary URLs in quoted customer mail
+ * or prompt-injected drafts stay plain escaped text in Mail's Drafts folder.
+ */
+const TRUSTED_LINK_DOMAINS = [
+  'cinque.studio',
+  'instagram.com',
+  'royalmail.com',
+  'parcelforce.com',
+  'dhl.com',
+  'fedex.com',
+  'ups.com',
+];
+
+function isTrustedLink(rawUrl: string): boolean {
+  try {
+    const host = new URL(rawUrl).hostname.toLowerCase();
+    return TRUSTED_LINK_DOMAINS.some((d) => host === d || host.endsWith(`.${d}`));
+  } catch {
+    return false;
+  }
+}
+
+/** One line as HTML: escaped (so "<a@b.com>" stays visible), trusted web addresses linked. */
 function inlineHtml(line: string): string {
   let out = '';
   let at = 0;
   for (const m of line.matchAll(URL_RE)) {
     const url = escapeHtml(m[0]);
-    out += `${escapeHtml(line.slice(at, m.index))}<a href="${url}">${url}</a>`;
+    const rendered = isTrustedLink(m[0]) ? `<a href="${url}">${url}</a>` : url;
+    out += `${escapeHtml(line.slice(at, m.index))}${rendered}`;
     at = m.index + m[0].length;
   }
   return out + escapeHtml(line.slice(at));
