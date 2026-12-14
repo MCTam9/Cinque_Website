@@ -99,6 +99,79 @@ function buildStudioCsp(): string {
   ].join('; ');
 }
 
+/**
+ * ── Admin on its own origin ──────────────────────────────────────────────
+ *
+ * In production the Studio lives at https://admin.cinque.studio/admin, not
+ * https://cinque.studio/admin. The Studio signs in with a token kept in
+ * localStorage (sanity.config.ts: `loginMethod: 'token'`), and localStorage
+ * is per origin: script on the storefront — which has to allow
+ * 'unsafe-inline' (note 1) — can't read a token that lives on another origin.
+ *
+ * That only holds while the admin host serves *nothing but* the Studio. If a
+ * storefront page rendered on admin.cinque.studio, any injection in it would
+ * run beside the token and the split would be pointless. So the admin host is
+ * an allowlist (ADMIN_HOST_PATHS) and everything else there is a 404.
+ *
+ * Other hosts (localhost, *.vercel.app previews) keep the old single-origin
+ * behaviour so /admin works in development and on preview deployments.
+ */
+const ADMIN_HOST = 'admin.cinque.studio';
+const PUBLIC_HOSTS = new Set(['cinque.studio', 'www.cinque.studio']);
+
+/** Paths the admin host serves. `/_next/static` never reaches middleware. */
+function isAdminHostPath(pathname: string): boolean {
+  return (
+    pathname === '/admin' ||
+    pathname.startsWith('/admin/') ||
+    pathname.startsWith('/api/admin/') ||
+    // Harmless non-HTML assets the browser asks for on any page.
+    pathname === '/favicon.ico' ||
+    pathname === '/icon.png' ||
+    pathname === '/cursor.png' // globals.css, loaded by the root layout
+  );
+}
+
+function hostOf(request: NextRequest): string {
+  return (request.headers.get('host') ?? '').toLowerCase().replace(/:\d+$/, '');
+}
+
+function notFound(): NextResponse {
+  return new NextResponse('Not found', {
+    status: 404,
+    headers: { 'Content-Type': 'text/plain; charset=utf-8', 'X-Robots-Tag': 'noindex' },
+  });
+}
+
+/** Routing for the two production hosts; null means carry on as normal. */
+function routeByHost(request: NextRequest): NextResponse | null {
+  const host = hostOf(request);
+  const { pathname, search } = request.nextUrl;
+
+  if (host === ADMIN_HOST) {
+    if (pathname === '/') {
+      return NextResponse.redirect(new URL('/admin', `https://${ADMIN_HOST}`), 308);
+    }
+    if (pathname === '/robots.txt') {
+      return new NextResponse('User-agent: *\nDisallow: /\n', {
+        headers: { 'Content-Type': 'text/plain; charset=utf-8' },
+      });
+    }
+    if (!isAdminHostPath(pathname)) return notFound();
+    return null;
+  }
+
+  if (PUBLIC_HOSTS.has(host)) {
+    if (pathname === '/admin' || pathname.startsWith('/admin/')) {
+      // Old bookmarks and links keep working.
+      return NextResponse.redirect(`https://${ADMIN_HOST}${pathname}${search}`, 308);
+    }
+    if (pathname.startsWith('/api/admin/')) return notFound();
+  }
+
+  return null;
+}
+
 /** The checkout flow, which gets the strict policy. */
 function isCheckoutPath(pathname: string): boolean {
   return ['/cart', '/checkout'].some(
@@ -109,10 +182,14 @@ function isCheckoutPath(pathname: string): boolean {
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
+  const routed = routeByHost(request);
+  if (routed) return routed;
+
   // Sanity Studio (CMS editor) is mounted at /admin and needs the relaxed CSP.
-  if (pathname.startsWith('/admin')) {
+  if (pathname === '/admin' || pathname.startsWith('/admin/')) {
     const response = NextResponse.next();
     response.headers.set('Content-Security-Policy', buildStudioCsp());
+    if (hostOf(request) === ADMIN_HOST) response.headers.set('X-Robots-Tag', 'noindex');
     return response;
   }
 
