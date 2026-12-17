@@ -247,6 +247,9 @@ interface Rect {
 }
 
 /** A variant's place in the Size choice. */
+/** Sizes small to large: letters alphabetically, numbers by value ("9" before "10"). */
+const SIZE_ORDER = new Intl.Collator('en', { numeric: true, sensitivity: 'base' });
+
 const sizeOf = (v: PurchaseVariant) => (v.madeToOrder ? 'Made to Order' : (v.size ?? v.sku));
 
 /**
@@ -352,8 +355,14 @@ export default function ProductPurchase({
     router.push(`/cart?added=${encodeURIComponent(title)}`);
   };
 
-  // Stocked sizes first; Made to Order last, where its panel opens.
-  const sizes = [...ofMaterial].sort((a, b) => Number(a.madeToOrder) - Number(b.madeToOrder));
+  // Stocked sizes small to large, whatever order the Admin lists them in
+  // (J, K, M, P; K before K½; 40cm before 45cm); Made to Order last, where
+  // its panel opens.
+  const sizes = [...ofMaterial].sort(
+    (a, b) =>
+      Number(a.madeToOrder) - Number(b.madeToOrder) ||
+      SIZE_ORDER.compare(a.size ?? '', b.size ?? '')
+  );
 
   // What Made to Order unfolds: the size (required, dark) with the larger-size
   // note and the size chart under it, then on rings the optional engraving in
