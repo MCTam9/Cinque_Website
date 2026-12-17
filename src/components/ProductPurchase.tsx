@@ -365,7 +365,7 @@ export default function ProductPurchase({
   );
 
   // What Made to Order unfolds: the size (required, dark) with the larger-size
-  // note and the size chart under it, then on rings the optional engraving in
+  // note under it, then on rings the optional engraving in
   // a grey box. Notes go under the Size box, outside the panel.
   const madeToOrder = (
     <div className="flex flex-col gap-[10px]">
@@ -396,14 +396,6 @@ export default function ProductPurchase({
               : ' are made to order too'
           }.`}
         </p>
-      )}
-      {ring && (
-        <a
-          href={`#${RING_SIZE_CHART_ID}`}
-          className="type-p1 w-fit text-oslo underline underline-offset-4 hover:text-redcurrent"
-        >
-          Ring size chart
-        </a>
       )}
       {extras && offerEngraving && (
         <div
@@ -453,6 +445,16 @@ export default function ProductPurchase({
               }))}
               panel={madeToOrder}
             />
+            {/* On every ring, under the sizes (and the made-to-order panel
+                when it's open): jumps to the chart below, which opens itself. */}
+            {ring && (
+              <a
+                href={`#${RING_SIZE_CHART_ID}`}
+                className="type-p1 mt-[10px] block w-fit text-oslo underline underline-offset-4 hover:text-redcurrent"
+              >
+                Ring size chart
+              </a>
+            )}
           </SpecRow>
         )}
       </dl>
