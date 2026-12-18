@@ -168,13 +168,7 @@ export function productSeoTitle(product: {
 export function variantMaterialPhrase(
   v?: Pick<Variant, 'metalType' | 'metals' | 'customMaterial' | 'stone'>
 ): string | undefined {
-  // A mixed-metal piece's metals are comma-listed on the page; a title joins
-  // them with "&" so they read as one piece: "9ct Yellow Gold & Sterling Silver".
-  const label = materialLabel(v);
-  const metal = (v?.metalType === 'mixed' ? label?.replace(/, /g, ' & ') : label)?.replace(
-    /\s*\+\s*/g,
-    ' & '
-  );
+  const metal = materialLabel(v)?.replace(/\s*\+\s*/g, ' & ');
   const stone = stoneLabel(v?.stone?.stoneType);
   return [metal, stone].filter(Boolean).join(' & ') || undefined;
 }

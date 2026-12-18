@@ -46,7 +46,7 @@ export function materialGroupOf(metal?: MetalType): MaterialGroup {
 
 /**
  * The listed metals, most precious first: how a mixed-metal variant names its
- * metals ("9ct Yellow Gold, Sterling Silver").
+ * metals ("9ct Yellow Gold & Sterling Silver").
  */
 export const METAL_VALUE_ORDER: readonly MetalType[] = [
   '18ct_gold',

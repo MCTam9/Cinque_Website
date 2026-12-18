@@ -81,7 +81,7 @@ function variantColour(v: Pick<Variant, 'metalType' | 'metals'>): string | undef
 /** A variant's material; a mixed-metal piece's metals are "/"-separated, as Google asks. */
 function variantMaterial(v: Pick<Variant, 'metalType' | 'metals' | 'customMaterial'>) {
   const label = materialLabel(v);
-  return v.metalType === 'mixed' ? label?.split(', ').slice(0, 3).join('/') : label;
+  return v.metalType === 'mixed' ? label?.split(' & ').slice(0, 3).join('/') : label;
 }
 
 /** What the piece is, after its name: objects are named for themselves ("… Teaspoon"). */

@@ -31,7 +31,7 @@ export function metalLabel(metal?: MetalType): string | undefined {
 
 /**
  * The Material to show for a variant: a mixed-metal piece's metals, most
- * precious first ("9ct Yellow Gold, Sterling Silver"); the typed-in text for a
+ * precious first ("9ct Yellow Gold & Sterling Silver"); the typed-in text for a
  * custom material; otherwise the listed metal's label.
  */
 export function materialLabel(
@@ -44,7 +44,7 @@ export function materialLabel(
       metalsByValue(v.metals)
         .map(metalLabel)
         .filter(Boolean)
-        .join(', ') || undefined
+        .join(' & ') || undefined
     );
   }
   return metalLabel(v.metalType);

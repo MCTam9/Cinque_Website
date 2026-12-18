@@ -75,7 +75,7 @@ export const variant = defineType({
       options: { list: METAL_OPTIONS, layout: 'grid' },
       description:
         'Tick every metal in the piece. The Material reads them most precious first, e.g. ' +
-        '"9ct Yellow Gold, Sterling Silver", and the Shop lists it under the most precious: ' +
+        '"9ct Yellow Gold & Sterling Silver", and the Shop lists it under the most precious: ' +
         'Gold if any is gold, else Silver.',
       hidden: ({ parent }) => (parent as Parent)?.metalType !== 'mixed',
       validation: (rule) =>
