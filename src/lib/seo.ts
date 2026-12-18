@@ -163,10 +163,10 @@ export function productSeoTitle(product: {
 
 /**
  * What a variant is made of, for search titles: "9ct Yellow Gold & Pearl",
- * "Sterling Silver & Brass".
+ * "9ct Yellow Gold & Sterling Silver", "Sterling Silver & Brass".
  */
 export function variantMaterialPhrase(
-  v?: Pick<Variant, 'metalType' | 'customMaterial' | 'stone'>
+  v?: Pick<Variant, 'metalType' | 'metals' | 'customMaterial' | 'stone'>
 ): string | undefined {
   const metal = materialLabel(v)?.replace(/\s*\+\s*/g, ' & ');
   const stone = stoneLabel(v?.stone?.stoneType);

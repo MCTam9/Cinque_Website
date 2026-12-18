@@ -1,8 +1,28 @@
 import { defineField, defineType } from 'sanity';
 import { LARGE_SIZE_LETTERS, RING_SIZE_ROWS, offersLargeSizes } from '@/lib/shop/ringSizes';
 
+/** The listed metals, as Metal Type and a mixed piece's Metals offer them. */
+const METAL_OPTIONS = [
+  // 9ct_gold / 14ct_gold / 18ct_gold are the yellow ones (named before rose and white).
+  { title: '9ct Yellow Gold', value: '9ct_gold' },
+  { title: '9ct Rose Gold', value: '9ct_rose_gold' },
+  { title: '9ct White Gold', value: '9ct_white_gold' },
+  { title: '14ct Yellow Gold', value: '14ct_gold' },
+  { title: '14ct Rose Gold', value: '14ct_rose_gold' },
+  { title: '14ct White Gold', value: '14ct_white_gold' },
+  { title: '18ct Yellow Gold', value: '18ct_gold' },
+  { title: '18ct Rose Gold', value: '18ct_rose_gold' },
+  { title: '18ct White Gold', value: '18ct_white_gold' },
+  { title: 'Sterling Silver', value: 'sterling_silver' },
+  { title: 'Platinum', value: 'platinum' },
+  { title: 'Gold Vermeil', value: 'gold_vermeil' },
+  { title: 'Brass', value: 'brass' },
+];
+
 /** The variant being edited, as the larger-size fields' `hidden` checks read it. */
-type Parent = { metalType?: string; madeToOrder?: boolean; largeSizesUpTo?: string } | undefined;
+type Parent =
+  | { metalType?: string; metals?: string[]; madeToOrder?: boolean; largeSizesUpTo?: string }
+  | undefined;
 
 /**
  * A purchasable SKU. A product has one or more variants; inventory,
@@ -40,38 +60,46 @@ export const variant = defineType({
       type: 'string',
       options: {
         list: [
-          // 9ct_gold / 14ct_gold / 18ct_gold are the yellow ones (named before rose and white).
-          { title: '9ct Yellow Gold', value: '9ct_gold' },
-          { title: '9ct Rose Gold', value: '9ct_rose_gold' },
-          { title: '9ct White Gold', value: '9ct_white_gold' },
-          { title: '14ct Yellow Gold', value: '14ct_gold' },
-          { title: '14ct Rose Gold', value: '14ct_rose_gold' },
-          { title: '14ct White Gold', value: '14ct_white_gold' },
-          { title: '18ct Yellow Gold', value: '18ct_gold' },
-          { title: '18ct Rose Gold', value: '18ct_rose_gold' },
-          { title: '18ct White Gold', value: '18ct_white_gold' },
-          { title: 'Sterling Silver', value: 'sterling_silver' },
-          { title: 'Platinum', value: 'platinum' },
-          { title: 'Gold Vermeil', value: 'gold_vermeil' },
-          { title: 'Brass', value: 'brass' },
-          { title: 'Other / multiple materials…', value: 'custom' },
+          ...METAL_OPTIONS,
+          { title: 'Multiple metals…', value: 'mixed' },
+          { title: 'Other material…', value: 'custom' },
         ],
       },
       validation: (rule) => rule.required(),
+    }),
+    defineField({
+      name: 'metals',
+      title: 'Metals',
+      type: 'array',
+      of: [{ type: 'string' }],
+      options: { list: METAL_OPTIONS, layout: 'grid' },
+      description:
+        'Tick every metal in the piece. The Material reads them most precious first, e.g. ' +
+        '"9ct Yellow Gold & Sterling Silver", and the Shop lists it under the most precious: ' +
+        'Gold if any is gold, else Silver.',
+      hidden: ({ parent }) => (parent as Parent)?.metalType !== 'mixed',
+      validation: (rule) =>
+        rule.custom((value, context) => {
+          const parent = context.parent as Parent;
+          if (parent?.metalType === 'mixed' && (value?.length ?? 0) < 2) {
+            return 'Tick at least two metals, or pick a single Metal Type.';
+          }
+          return true;
+        }),
     }),
     defineField({
       name: 'customMaterial',
       title: 'Custom Material',
       type: 'string',
       description:
-        'Shown as the Material on the card and product page, e.g. "Sterling Silver & 18ct Gold" ' +
-        'or "Silver, Pearl". Use it for pieces that are more than one material.',
+        'Shown as the Material on the card and product page. Use it for materials the list ' +
+        'doesn\u2019t name; for a piece in two or more listed metals, pick Multiple metals instead.',
       hidden: ({ parent }) => parent?.metalType !== 'custom',
       validation: (rule) =>
         rule.custom((value, context) => {
           const parent = context.parent as { metalType?: string } | undefined;
           if (parent?.metalType === 'custom' && !value?.trim()) {
-            return 'Type the material(s), or pick a Metal Type from the list.';
+            return 'Type the material, or pick a Metal Type from the list.';
           }
           return true;
         }),
@@ -180,15 +208,18 @@ export const variant = defineType({
     select: {
       sku: 'sku',
       metal: 'metalType',
+      metals: 'metals',
       customMaterial: 'customMaterial',
       size: 'size',
       stock: 'stockQuantity',
       madeToOrder: 'madeToOrder',
     },
-    prepare({ sku, metal, customMaterial, size, stock, madeToOrder }) {
+    prepare({ sku, metal, metals, customMaterial, size, stock, madeToOrder }) {
+      const material =
+        metal === 'custom' ? customMaterial : metal === 'mixed' ? (metals ?? []).join(' + ') : metal;
       return {
         title: sku || 'Variant',
-        subtitle: [metal === 'custom' ? customMaterial : metal, size, madeToOrder ? 'made to order' : `stock: ${stock ?? 0}`]
+        subtitle: [material, size, madeToOrder ? 'made to order' : `stock: ${stock ?? 0}`]
           .filter(Boolean)
           .join(' / '),
       };

@@ -22,7 +22,7 @@ const productCardProjection = `
     cardSize,
     cardImage{ alt, asset, crop, hotspot },
     variants[]{
-      _key, sku, metalType, customMaterial, size, priceGBP, stripePriceId,
+      _key, sku, metalType, metals, customMaterial, size, priceGBP, stripePriceId,
       stockQuantity, allowBackorder, madeToOrder,
       stone
     }
@@ -72,7 +72,7 @@ export const productBySlugQuery = groq`
     "images": images[]{ alt, asset, crop, hotspot },
     "collection": collection->{ title, "slug": slug.current, dropNumber },
     variants[]{
-      _key, sku, metalType, customMaterial, size, priceGBP, stripePriceId,
+      _key, sku, metalType, metals, customMaterial, size, priceGBP, stripePriceId,
       weightGrams, stockQuantity, lowStockThreshold, allowBackorder, madeToOrder,
       largeSizesUpTo, largeSizeSurchargeGBP, stone
     }
@@ -257,7 +257,7 @@ export const merchantFeedQuery = groq`
     description,
     "images": images[]{ alt, asset, crop, hotspot },
     variants[]{
-      _key, sku, metalType, customMaterial, size, priceGBP,
+      _key, sku, metalType, metals, customMaterial, size, priceGBP,
       stockQuantity, allowBackorder, madeToOrder, stone
     }
   }
