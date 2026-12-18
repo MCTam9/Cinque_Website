@@ -171,9 +171,9 @@ async function handleCheckoutCompleted(sessionStub: Stripe.Checkout.Session) {
         _id, title, madeToOrderMessage,
         "image": images[0],
         "variant": variants[_key == $vkey][0]{
-          _key, sku, priceGBP, madeToOrder, metalType, customMaterial, size
+          _key, sku, priceGBP, madeToOrder, metalType, metals, customMaterial, size
         },
-        "variants": variants[]{ metalType, customMaterial }
+        "variants": variants[]{ metalType, metals, customMaterial }
       }`,
       { pid: fl.p, vkey: fl.v }
     );

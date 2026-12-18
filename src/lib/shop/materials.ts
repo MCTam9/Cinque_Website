@@ -45,6 +45,43 @@ export function materialGroupOf(metal?: MetalType): MaterialGroup {
 }
 
 /**
+ * The listed metals, most precious first: how a mixed-metal variant names its
+ * metals ("9ct Yellow Gold, Sterling Silver").
+ */
+export const METAL_VALUE_ORDER: readonly MetalType[] = [
+  '18ct_gold',
+  '18ct_rose_gold',
+  '18ct_white_gold',
+  '14ct_gold',
+  '14ct_rose_gold',
+  '14ct_white_gold',
+  '9ct_gold',
+  '9ct_rose_gold',
+  '9ct_white_gold',
+  'platinum',
+  'sterling_silver',
+  'gold_vermeil',
+  'brass',
+];
+
+/** A mixed variant's metals, deduplicated, most precious first. */
+export function metalsByValue(metals?: readonly MetalType[] | null): MetalType[] {
+  return METAL_VALUE_ORDER.filter((m) => metals?.includes(m));
+}
+
+/**
+ * The group a variant is listed under. A mixed-metal piece goes under its most
+ * precious group: any gold puts it under Gold, else any silver under Silver.
+ */
+export function variantMaterialGroup(
+  v?: { metalType?: MetalType; metals?: readonly MetalType[] | null } | null
+): MaterialGroup {
+  if (v?.metalType !== 'mixed') return materialGroupOf(v?.metalType);
+  const groups = (v.metals ?? []).map(materialGroupOf);
+  return MATERIAL_GROUPS.find((g) => groups.includes(g.value))?.value ?? 'other';
+}
+
+/**
  * Catalog order: by material group (gold first), then by category in sidebar
  * order, then A–Z by title. Anything without a known category goes last
  * within its group. `groupOf` says which group an item is in.

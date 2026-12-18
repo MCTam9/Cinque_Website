@@ -1,14 +1,15 @@
 import { urlFor } from '@/lib/sanity/image';
 import {
-  materialGroupOf,
+  metalsByValue,
   sortByMaterialThenCategory,
   stoneLabel,
+  variantMaterialGroup,
   type MaterialGroup,
 } from '@/lib/shop/materials';
 import type { CardSize, MetalType, Product, ProductCardData, SanityImageRef, Variant } from '@/types';
 
 /** Metal enum → display label (spaced). */
-const METAL_LABELS: Record<Exclude<MetalType, 'custom'>, string> = {
+const METAL_LABELS: Record<Exclude<MetalType, 'custom' | 'mixed'>, string> = {
   '9ct_gold': '9ct Yellow Gold',
   '9ct_rose_gold': '9ct Rose Gold',
   '9ct_white_gold': '9ct White Gold',
@@ -25,24 +26,33 @@ const METAL_LABELS: Record<Exclude<MetalType, 'custom'>, string> = {
 };
 
 export function metalLabel(metal?: MetalType): string | undefined {
-  return metal && metal !== 'custom' ? METAL_LABELS[metal] : undefined;
+  return metal && metal !== 'custom' && metal !== 'mixed' ? METAL_LABELS[metal] : undefined;
 }
 
 /**
- * The Material to show for a variant: the typed-in text for a custom material
- * (a piece in more than one metal), otherwise the listed metal's label.
+ * The Material to show for a variant: a mixed-metal piece's metals, most
+ * precious first ("9ct Yellow Gold, Sterling Silver"); the typed-in text for a
+ * custom material; otherwise the listed metal's label.
  */
 export function materialLabel(
-  v?: Pick<Variant, 'metalType' | 'customMaterial'>
+  v?: Pick<Variant, 'metalType' | 'metals' | 'customMaterial'>
 ): string | undefined {
   if (!v) return undefined;
   if (v.metalType === 'custom') return v.customMaterial?.trim() || undefined;
+  if (v.metalType === 'mixed') {
+    return (
+      metalsByValue(v.metals)
+        .map(metalLabel)
+        .filter(Boolean)
+        .join(', ') || undefined
+    );
+  }
   return metalLabel(v.metalType);
 }
 
 /** Every material a product comes in, in variant order, e.g. ["9ct Gold", "14ct Gold"]. */
 export function materialsOf(
-  variants?: Pick<Variant, 'metalType' | 'customMaterial'>[] | null
+  variants?: Pick<Variant, 'metalType' | 'metals' | 'customMaterial'>[] | null
 ): string[] {
   return [
     ...new Set(
@@ -68,7 +78,7 @@ const GOLD_COLOURS = ['Yellow', 'Rose', 'White'];
  * since the metal is what changes between variants: "9ct / 14ct Yellow Gold, Pearl".
  */
 export function materialsSummary(
-  variants?: Pick<Variant, 'metalType' | 'customMaterial' | 'stone'>[] | null
+  variants?: Pick<Variant, 'metalType' | 'metals' | 'customMaterial' | 'stone'>[] | null
 ): string | undefined {
   const labels = materialsOf(variants);
   const golds = labels.flatMap((l) => {
@@ -104,8 +114,8 @@ export function materialsSummary(
  * the customer's own). "14ct Gold", "Size M" or "14ct Gold, size M".
  */
 export function variantDetail(
-  v: Pick<Variant, 'metalType' | 'customMaterial' | 'size' | 'madeToOrder'>,
-  variants: Pick<Variant, 'metalType' | 'customMaterial'>[]
+  v: Pick<Variant, 'metalType' | 'metals' | 'customMaterial' | 'size' | 'madeToOrder'>,
+  variants: Pick<Variant, 'metalType' | 'metals' | 'customMaterial'>[]
 ): string | undefined {
   const material = materialsOf(variants).length > 1 ? materialLabel(v) : undefined;
   const size = !v.madeToOrder && v.size ? v.size : undefined;
@@ -167,7 +177,7 @@ function defaultVariantOf(product: Product): Variant | undefined {
 
 /** The Shop section a product is listed under, from its default variant's metal. */
 export function productMaterialGroup(product: Product): MaterialGroup {
-  return materialGroupOf(defaultVariantOf(product)?.metalType);
+  return variantMaterialGroup(defaultVariantOf(product));
 }
 
 /** Shop order: gold first, then silver, then other; category and A–Z within. */

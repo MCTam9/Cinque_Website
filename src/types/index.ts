@@ -21,6 +21,8 @@ export type MetalType =
   | 'platinum'
   | 'gold_vermeil'
   | 'brass'
+  /** More than one of the listed metals, ticked in `metals`. */
+  | 'mixed'
   /** Not one of the listed metals — the material is typed in `customMaterial`. */
   | 'custom';
 
@@ -37,7 +39,9 @@ export interface Variant {
   _key: string;
   sku: string;
   metalType: MetalType;
-  /** The Material text when `metalType` is 'custom' (e.g. a piece in two metals). */
+  /** The metals of a 'mixed' variant, e.g. ['9ct_gold', 'sterling_silver']. */
+  metals?: MetalType[];
+  /** The Material text when `metalType` is 'custom' (anything the list can't name). */
   customMaterial?: string;
   size?: string;
   stone?: StoneSpec;

@@ -13,6 +13,7 @@ import {
   variantMaterialPhrase,
 } from '@/lib/seo';
 import { categoryBy } from '@/lib/shop/categories';
+import { metalsByValue } from '@/lib/shop/materials';
 import { ENGRAVING_MAX, MADE_TO_ORDER_LEAD_TIME } from '@/lib/shop/madeToOrder';
 import { IN_STOCK_LEAD_TIME } from '@/lib/shop/shipping';
 import type { MetalType, ProductCategory, RingOccasion, SanityImageRef, Variant } from '@/types';
@@ -65,6 +66,22 @@ function colourOf(metal: MetalType): string | undefined {
   if (metal === 'platinum') return 'Platinum';
   if (metal === 'brass') return 'Brass';
   return undefined;
+}
+
+/**
+ * A variant's colour: a mixed-metal piece lists each metal's, most precious
+ * first, "/"-separated as Google asks (at most three), e.g. "Gold/Silver".
+ */
+function variantColour(v: Pick<Variant, 'metalType' | 'metals'>): string | undefined {
+  if (v.metalType !== 'mixed') return colourOf(v.metalType);
+  const colours = [...new Set(metalsByValue(v.metals).map(colourOf).filter(Boolean))];
+  return colours.slice(0, 3).join('/') || undefined;
+}
+
+/** A variant's material; a mixed-metal piece's metals are "/"-separated, as Google asks. */
+function variantMaterial(v: Pick<Variant, 'metalType' | 'metals' | 'customMaterial'>) {
+  const label = materialLabel(v);
+  return v.metalType === 'mixed' ? label?.split(', ').slice(0, 3).join('/') : label;
 }
 
 /** What the piece is, after its name: objects are named for themselves ("… Teaspoon"). */
@@ -189,8 +206,8 @@ function itemsFor(product: FeedProduct): string[] {
       tag('identifier_exists', 'no'),
       tag('google_product_category', product.category && GOOGLE_CATEGORY[product.category]),
       tag('product_type', productType || undefined),
-      tag('material', materialLabel(v)),
-      tag('color', colourOf(v.metalType)),
+      tag('material', variantMaterial(v)),
+      tag('color', variantColour(v)),
       tag('gender', 'unisex'),
       tag('age_group', 'adult'),
       tag('size', size),
