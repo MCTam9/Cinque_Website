@@ -10,6 +10,7 @@ import { urlFor } from '@/lib/sanity/image';
 import { organizationJsonLd, siteUrl } from '@/lib/seo';
 import HomeSectionMedia, { type MediaImage } from '@/components/HomeSectionMedia';
 import type { HomePageDoc, LookbookDrop, PressCard, SanityImageRef } from '@/types';
+import { PRESS_VISIBLE } from '@/lib/press';
 
 export const revalidate = 60;
 
@@ -31,12 +32,15 @@ const DEFAULT_DROPS = [
 // PRESS have no such field — their cards come from the drops and press entries
 // themselves, so the picture and the title can never drift apart. A section
 // with nothing uploaded shows its heading alone; no image is substituted in.
-const SECTIONS = [
+const ALL_SECTIONS = [
   { href: '/shop', label: 'SHOP', imageKey: 'shopImages', priority: true },
   { href: '/lookbook', label: 'LOOKBOOK', drops: true },
   { href: '/press', label: 'PRESS' },
   { href: '/studio', label: 'STUDIO', imageKey: 'studioImages' },
 ] as const;
+
+// PRESS only while it's public (lib/press.ts).
+const SECTIONS = ALL_SECTIONS.filter((s) => PRESS_VISIBLE || s.href !== '/press');
 
 type DropLink = { id: string; slug: string; label: string; cover?: SanityImageRef };
 

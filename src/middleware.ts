@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { PRESS_VISIBLE, isPressPath } from '@/lib/press';
 
 /**
  * Content-Security-Policy, applied per-request.
@@ -184,6 +185,12 @@ export function middleware(request: NextRequest) {
 
   const routed = routeByHost(request);
   if (routed) return routed;
+
+  // Press is hidden (lib/press.ts): its pages go Home. Temporary (307), as
+  // it may come back.
+  if (!PRESS_VISIBLE && isPressPath(pathname)) {
+    return NextResponse.redirect(new URL('/', request.url), 307);
+  }
 
   // Sanity Studio (CMS editor) is mounted at /admin and needs the relaxed CSP.
   if (pathname === '/admin' || pathname.startsWith('/admin/')) {

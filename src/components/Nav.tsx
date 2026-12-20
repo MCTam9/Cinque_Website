@@ -3,12 +3,13 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
+import { PRESS_VISIBLE } from '@/lib/press';
 import { useCart } from '@/store/cart';
 
 const LINKS = [
   { label: 'SHOP', href: '/shop' },
   { label: 'LOOKBOOK', href: '/lookbook' },
-  { label: 'PRESS', href: '/press' },
+  ...(PRESS_VISIBLE ? [{ label: 'PRESS', href: '/press' }] : []),
   { label: 'STUDIO', href: '/studio' },
 ] as const;
 

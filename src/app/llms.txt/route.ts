@@ -14,6 +14,7 @@ import {
   EU_PAUSE_NOTICE,
 } from '@/lib/shop/shipping';
 import type { RingOccasion, Variant } from '@/types';
+import { PRESS_VISIBLE } from '@/lib/press';
 
 /**
  * /llms.txt: a plain summary of the studio for AI assistants and answer
@@ -108,8 +109,7 @@ const PAGES = `## Pages
 - ${absoluteUrl('/shop/rings')}, ${absoluteUrl('/shop/earrings')},
   ${absoluteUrl('/shop/necklaces')}, ${absoluteUrl('/shop/objects')}: by category
 - ${absoluteUrl('/lookbook')}: drops and the studio archive
-- ${absoluteUrl('/press')}: press, shows and installations
-- ${absoluteUrl('/studio')}: about the studio, contact, and bespoke commissions
+${PRESS_VISIBLE ? `- ${absoluteUrl('/press')}: press, shows and installations\n` : ''}- ${absoluteUrl('/studio')}: about the studio, contact, and bespoke commissions
 - ${absoluteUrl('/shipping')}: shipping destinations, lead times and returns`;
 
 /** "- [Twist Band](…): Sterling Silver £150; in stock, sizes N, P" */
