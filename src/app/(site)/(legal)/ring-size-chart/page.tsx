@@ -38,8 +38,8 @@ export default function RingSizeChartPage() {
 
       <H3 as="h2" className="font-bold">Tips</H3>
       <P1>
-        Measure at the end of the day, when your fingers are warm and at their largest, and make
-        sure the ring will pass over your knuckle. If you are between two sizes, choose the larger.
+        Measure at the end of the day, when your size is the most accurate, and make sure the ring
+        will pass over your knuckle. If you are between two sizes, choose the larger.
         Wider bands fit more snugly, so you may want the next size up.
       </P1>
       <P1>
