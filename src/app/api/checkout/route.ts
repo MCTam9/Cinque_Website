@@ -7,6 +7,9 @@ import { variantForCheckoutQuery } from '@/lib/sanity/queries';
 import { publicEnv } from '@/lib/env';
 import { rateLimit, clientIp } from '@/lib/rateLimit';
 import {
+  IN_STOCK_LINE,
+  IN_STOCK_TOGETHER_LINE,
+  SHIPS_TOGETHER_NOTE,
   SHIP_COUNTRY_CODES,
   countryInSentence,
   importChargesNotice,
@@ -102,28 +105,42 @@ const RATE_MAX = 10;
 
 const SUBMIT_MAX = 1200;
 
-/** Lead times for the cart, then the returns terms that apply, with a link. */
+/**
+ * Said above the Pay button: when each piece ships, whether the order waits
+ * to go as one parcel, then the returns terms that apply, with a link. Each
+ * part is its own short paragraph with a bold label, so it reads as a list
+ * rather than one block; long item lists are cut first, never the returns.
+ */
 function submitMessage(
   leadTimeItems: Map<string, string[]>,
-  hasInStock: boolean,
+  readyItems: string[],
+  hasReturnable: boolean,
   hasMadeToOrder: boolean
 ): string {
-  const returns = [
-    hasInStock ? RETURNS_SHORT_IN_STOCK : '',
+  const returns = `**Returns:** ${[
+    hasReturnable ? RETURNS_SHORT_IN_STOCK : '',
     hasMadeToOrder ? RETURNS_SHORT_MADE_TO_ORDER : '',
     `[Shipping & Returns](${publicEnv.NEXT_PUBLIC_SITE_URL}/shipping)`,
   ]
     .filter(Boolean)
-    .join(' ');
-  const leadTimes = [...leadTimeItems]
-    .map(([leadTime, items]) =>
+    .join(' ')}`;
+  const together =
+    leadTimeItems.size && readyItems.length ? `**Ships together:** ${SHIPS_TOGETHER_NOTE}` : '';
+  const leadTimes = [
+    ...(readyItems.length
+      ? [`**${together ? IN_STOCK_TOGETHER_LINE : IN_STOCK_LINE}:** ${readyItems.join(', ')}`]
+      : []),
+    ...[...leadTimeItems].map(([leadTime, items]) =>
       leadTime === MADE_TO_ORDER_LINE
-        ? `Made to order, ships in ${MADE_TO_ORDER_LEAD_TIME}: ${items.join(', ')}`
-        : `${leadTime.replace(/[.\s]+$/, '')}: ${items.join(', ')}`
-    )
-    .join('. ');
-  if (!leadTimes) return returns;
-  return `${leadTimes.slice(0, SUBMIT_MAX - returns.length - 2)}. ${returns}`;
+        ? `**Made to order, ships in ${MADE_TO_ORDER_LEAD_TIME}:** ${items.join(', ')}`
+        : `**${leadTime.replace(/[.\s]+$/, '')}:** ${items.join(', ')}`
+    ),
+  ].join('\n\n');
+  const tail = [together, returns].filter(Boolean).join('\n\n');
+  if (!leadTimes) return tail;
+  const room = SUBMIT_MAX - tail.length - 2;
+  const head = leadTimes.length > room ? `${leadTimes.slice(0, room - 1)}…` : leadTimes;
+  return `${head}\n\n${tail}`;
 }
 
 export async function POST(req: Request) {
@@ -151,8 +168,10 @@ export async function POST(req: Request) {
   // "Twist Band (size N½)" for each made-to-order or backordered line, grouped
   // by the lead-time line it was quoted, shown in Stripe's form.
   const leadTimeItems = new Map<string, string[]>();
-  // Which returns terms apply, said above the Pay button with the lead times.
-  let hasInStock = false;
+  // Pieces ready to ship, and which returns terms apply, said above the Pay
+  // button with the lead times.
+  const readyItems: string[] = [];
+  let hasReturnable = false;
   let hasMadeToOrder = false;
   // Notes ride in their own metadata keys (`n<line index>`), not in `cart`,
   // so a long note can never push the fulfillment map over Stripe's limit.
@@ -276,7 +295,7 @@ export async function POST(req: Request) {
       ...(backorder ? { b: 1 as const } : {}),
     });
     if (customSize) hasMadeToOrder = true;
-    else hasInStock = true;
+    else hasReturnable = true;
     const leadTime = customSize
       ? madeToOrderLine(result.madeToOrderMessage)
       : backorder
@@ -287,6 +306,8 @@ export async function POST(req: Request) {
         ? `${result.title} (size ${customSize}${engraving ? `, engraving “${engraving}”` : ''})`
         : result.title;
       leadTimeItems.set(leadTime, [...(leadTimeItems.get(leadTime) ?? []), item]);
+    } else {
+      readyItems.push(result.title);
     }
   }
 
@@ -361,7 +382,7 @@ export async function POST(req: Request) {
         // Said once more right above the Pay button, so the lead time and the
         // returns terms are agreed to, not just seen on the product page.
         // Returns go last and are kept whole; long lead-time lists are cut.
-        submit: { message: submitMessage(leadTimeItems, hasInStock, hasMadeToOrder) },
+        submit: { message: submitMessage(leadTimeItems, readyItems, hasReturnable, hasMadeToOrder) },
       },
       metadata: {
         cart: cartMeta,

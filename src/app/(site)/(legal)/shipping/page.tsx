@@ -5,9 +5,11 @@ import { H1, H3, P1, P2 } from '@/components/typography';
 import {
   DUTIES_CALCULATOR,
   EU_PAUSE_NOTICE,
+  INTERNATIONAL_TRANSIT,
   IN_STOCK_LEAD_TIME,
   SHIPPING_RATES,
   SHIPPING_REACH,
+  UK_TRANSIT,
   formatPence,
 } from '@/lib/shop/shipping';
 import { MADE_TO_ORDER_LEAD_TIME } from '@/lib/shop/madeToOrder';
@@ -46,12 +48,12 @@ export const metadata: Metadata = {
 const SHIPPING_COSTS = `UK delivery is ${formatPence(SHIPPING_RATES.domesticPence)} and international delivery is ${formatPence(SHIPPING_RATES.internationalPence)}.`;
 
 // Shared by the FAQ and the prose below, like SHIPPING_COSTS.
-const DESTINATIONS = `${SHIPPING_REACH} Orders are sent via a tracked, insured service; an estimated delivery window and tracking details are provided at checkout and by email once your order ships.`;
+const DESTINATIONS = `${SHIPPING_REACH} Orders are sent by a tracked, insured service. Once dispatched, UK orders usually arrive within ${UK_TRANSIT} and international orders (UPS) within ${INTERNATIONAL_TRANSIT}. We email your tracking details when your order ships.`;
 
 // Must match importCharges() in lib/shop/shipping.ts (every destination 'buyer').
 const DUTIES = 'For orders outside the United Kingdom, our prices and delivery charges do not include import duties, taxes (such as sales tax, GST or consumption tax) or carrier handling fees. These are set by the customs authority of the destination country, collected by the carrier or postal service before or on delivery, and are the recipient’s responsibility. We cannot predict the exact amount, as it depends on the value of your order and your country’s rules; please check with your local customs authority before ordering. For returns from outside the UK, see How to return below.';
 
-const LEAD_TIMES = `Cinque® pieces are individually made, cast and hallmarked in London. In-stock pieces are typically dispatched within ${IN_STOCK_LEAD_TIME}. Made-to-order pieces are made to the size you enter at checkout and are dispatched within ${MADE_TO_ORDER_LEAD_TIME}. Commissioned pieces have longer lead times, which are confirmed at the time of order.`;
+const LEAD_TIMES = `Cinque® pieces are individually made, cast and hallmarked in London. In-stock pieces are typically dispatched within ${IN_STOCK_LEAD_TIME}. Made-to-order pieces are made to the size you enter at checkout and are dispatched within ${MADE_TO_ORDER_LEAD_TIME}. Commissioned pieces have longer lead times, which are confirmed at the time of order. If your order includes a made-to-order piece, everything is sent together in one parcel once it is ready.`;
 
 // Returns copy lives in lib/returns.ts, shared with checkout and emails.
 

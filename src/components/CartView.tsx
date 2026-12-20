@@ -7,8 +7,12 @@ import { cartLineId, linePriceGBP, useCart } from '@/store/cart';
 import { formatGBP } from '@/lib/products';
 import {
   EU_PAUSE_NOTICE,
-  IN_STOCK_LINE,
   INTERNATIONAL_DUTIES_NOTE,
+  INTERNATIONAL_TRANSIT,
+  IN_STOCK_LINE,
+  IN_STOCK_TOGETHER_LINE,
+  SHIPS_TOGETHER_NOTE,
+  UK_TRANSIT,
   SHIPPING_RATES,
   SHIPPING_REACH,
   formatPence,
@@ -78,6 +82,10 @@ export default function CartView({
     );
   }
 
+  // A ready piece in a cart with one still to be made waits for it: one parcel.
+  const waits = (l: (typeof lines)[number]) => Boolean(l.madeToOrder || l.leadTime);
+  const shipsTogether = lines.some(waits) && lines.some((l) => !waits(l));
+
   if (lines.length === 0) {
     return (
       <Container className={contentPadY}>
@@ -132,7 +140,12 @@ export default function CartView({
                   <P1>{l.title}</P1>
                   <P2 className="text-oslo">{l.sku}</P2>
                   <P2 className="text-graphite">
-                    {l.leadTime ?? (l.madeToOrder ? MADE_TO_ORDER_LINE : IN_STOCK_LINE)}
+                    {l.leadTime ??
+                      (l.madeToOrder
+                        ? MADE_TO_ORDER_LINE
+                        : shipsTogether
+                          ? IN_STOCK_TOGETHER_LINE
+                          : IN_STOCK_LINE)}
                   </P2>
                   {l.customSize && <P2 className="text-graphite">Size {l.customSize}</P2>}
                   {/* One row per priced item, amounts right-aligned with the line total. */}
@@ -197,17 +210,25 @@ export default function CartView({
           </div>
           <div className="flex flex-col gap-[10px] border-t border-oslo/40 pt-[20px]">
             <P1 className="text-oslo">Shipping</P1>
-            <dl className="type-p1 flex flex-col gap-0.5">
+            <dl className="type-p1 flex flex-col gap-[8px]">
               {[
-                ['UK', formatPence(SHIPPING_RATES.domesticPence)],
-                ['International', formatPence(SHIPPING_RATES.internationalPence)],
-              ].map(([label, value]) => (
-                <div key={label} className="flex justify-between">
-                  <dt className="text-oslo">{label}</dt>
+                ['UK', UK_TRANSIT, formatPence(SHIPPING_RATES.domesticPence)],
+                ['International', INTERNATIONAL_TRANSIT, formatPence(SHIPPING_RATES.internationalPence)],
+              ].map(([label, transit, value]) => (
+                <div key={label} className="flex justify-between gap-[10px]">
+                  <dt className="text-oslo">
+                    {label}
+                    <span className="type-p2 block">{transit} after dispatch</span>
+                  </dt>
                   <dd className="text-graphite">{value}</dd>
                 </div>
               ))}
             </dl>
+            {shipsTogether && (
+              <P1 className="text-graphite">
+                <span className="font-bold">Ships together:</span> {SHIPS_TOGETHER_NOTE}
+              </P1>
+            )}
             <P1 className="text-graphite">
               {INTERNATIONAL_DUTIES_NOTE}{' '}
               <Link
