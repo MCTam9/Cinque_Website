@@ -201,6 +201,7 @@ export const studioPageQuery = groq`
     commissionChecklist,
     contactFields[]{ label, example },
     responseTime,
+    thankYouMessage,
     address,
     bespokeImage{ alt, asset, crop, hotspot },
     "bespokeImages": bespokeImages[]{ alt, asset, crop, hotspot },

@@ -127,6 +127,7 @@ export interface StudioPageDoc {
   commissionChecklist?: string[];
   contactFields?: Array<{ label?: string; example?: string }>;
   responseTime?: string;
+  thankYouMessage?: string;
   address?: string;
   bespokeImage?: SanityImageRef;
   bespokeImages?: SanityImageRef[];

@@ -10,6 +10,9 @@ export interface ContactField {
   example?: string;
 }
 
+/** Shown on success when the Admin's Thank-you message is empty. */
+const DEFAULT_THANK_YOU = 'Thank you — your message has been sent.';
+
 /** Max extra fields sent; mirrors the API's limit. */
 const MAX_FIELDS = 12;
 
@@ -19,14 +22,17 @@ const MAX_FIELDS = 12;
  * `fields` comes from Studio Page → Contact → "Contact form fields" in the
  * Admin: each item is an optional input with its label above and its example
  * as grey placeholder text; the answer is emailed under the same label.
- * `note` sits above them.
+ * `note` sits above them. `thankYou` (Admin → Studio Page → Contact) shows once
+ * a message is sent.
  */
 export default function ContactForm({
   note,
   fields = [],
+  thankYou,
 }: {
   note?: string;
   fields?: ContactField[];
+  thankYou?: string;
 }) {
   const extras = fields.slice(0, MAX_FIELDS);
   const [status, setStatus] = useState<Status>('idle');
@@ -162,7 +168,7 @@ export default function ContactForm({
       {/* Announced to assistive tech: polite for success, assertive for error. */}
       <p role="status" aria-live="polite" className="type-p2 text-graphite empty:hidden">
         {status === 'sent'
-          ? 'Thank you — your message has been sent. We aim to respond within 2–3 working days.'
+          ? thankYou?.trim() || DEFAULT_THANK_YOU
           : ''}
       </p>
       {status === 'error' && (
