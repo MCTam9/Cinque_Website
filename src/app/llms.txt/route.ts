@@ -12,6 +12,7 @@ import {
   SHIPPING_RATES,
   SHIPPING_REACH,
   EU_PAUSE_NOTICE,
+  RETURN_LABEL_ESTIMATE,
 } from '@/lib/shop/shipping';
 import type { RingOccasion, Variant } from '@/types';
 import { getSectionVisibility } from '@/lib/sanity/siteSettings';
@@ -98,11 +99,15 @@ const BUYING = `## Buying
   pieces are dispatched within ${MADE_TO_ORDER_LEAD_TIME}.
 - Orders outside the UK may attract import duties and taxes, payable by the
   recipient.
-- Returns: under the UK Consumer Contracts Regulations an eligible order may be
-  cancelled within 14 days of receipt for a refund. Items must be unworn and in
-  original condition and packaging. Made-to-order, bespoke, commissioned,
-  personalised or altered pieces are not eligible unless faulty. Return postage
-  is the customer's responsibility unless the item is faulty.`;
+- Returns: in-stock pieces can be returned or exchanged within 14 days of
+  receipt, unworn and in original condition and packaging. Refunds have 5%
+  card and online-shop fees deducted. UK customers send returns themselves;
+  from outside the UK we send a prepaid, insured UPS label (around
+  ${RETURN_LABEL_ESTIMATE} for silver pieces) and deduct its cost. Exchanges: the customer
+  covers the return and we send the replacement free.
+- Made-to-order, bespoke, commissioned, personalised or altered pieces can't
+  be returned or exchanged unless faulty. Faulty items: prepaid return label
+  at our cost, and a full refund, repair or replacement with no deductions.`;
 
 /** The Pages list, without any section hidden in Site Settings. */
 const pages = (shown: SectionVisibility) => `## Pages

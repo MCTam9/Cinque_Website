@@ -83,6 +83,13 @@ export const SHIPPING_RATES = {
 } as const;
 
 /**
+ * What our prepaid, insured UPS return label usually costs for a silver piece
+ * sent back from outside the UK. Deducted from the refund, so it's quoted on
+ * /shipping before anyone buys; we confirm the exact amount per return.
+ */
+export const RETURN_LABEL_ESTIMATE = '£27';
+
+/**
  * In-stock pieces are dispatched within this many working days of payment.
  * The /shipping page, the PDP and the cart quote it, and the Admin's Orders
  * table counts down to it.

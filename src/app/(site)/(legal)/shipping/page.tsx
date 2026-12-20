@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import JsonLd from '@/components/JsonLd';
 import { H1, H3, P1, P2 } from '@/components/typography';
 import {
@@ -10,10 +11,22 @@ import {
   formatPence,
 } from '@/lib/shop/shipping';
 import { MADE_TO_ORDER_LEAD_TIME } from '@/lib/shop/madeToOrder';
+import {
+  EXCHANGES,
+  RETURNS_EMAIL,
+  RETURNS_FAULTY,
+  RETURNS_FEES,
+  RETURNS_HOW,
+  RETURNS_HOW_PARTS,
+  RETURNS_INTERNATIONAL,
+  RETURNS_IN_STOCK,
+  RETURNS_MADE_TO_ORDER,
+  RETURNS_MADE_TO_ORDER_PARTS,
+} from '@/lib/returns';
 
 export const metadata: Metadata = {
   title: 'Shipping & Returns',
-  description: 'Cinque® shipping costs, destinations, lead times, and returns policy.',
+  description: 'Cinque® shipping costs, destinations, lead times, returns and exchanges.',
   alternates: { canonical: '/shipping' },
 };
 
@@ -35,11 +48,11 @@ const SHIPPING_COSTS = `UK delivery is ${formatPence(SHIPPING_RATES.domesticPenc
 const DESTINATIONS = `${SHIPPING_REACH} Orders are sent via a tracked, insured service; an estimated delivery window and tracking details are provided at checkout and by email once your order ships.`;
 
 // Must match importCharges() in lib/shop/shipping.ts (every destination 'buyer').
-const DUTIES = 'For orders outside the United Kingdom, our prices and delivery charges do not include import duties, taxes (such as sales tax, GST or consumption tax) or carrier handling fees. These are set by the customs authority of the destination country, collected by the carrier or postal service before or on delivery, and are the recipient’s responsibility. We cannot predict the exact amount, as it depends on the value of your order and your country’s rules; please check with your local customs authority before ordering.';
+const DUTIES = 'For orders outside the United Kingdom, our prices and delivery charges do not include import duties, taxes (such as sales tax, GST or consumption tax) or carrier handling fees. These are set by the customs authority of the destination country, collected by the carrier or postal service before or on delivery, and are the recipient’s responsibility. We cannot predict the exact amount, as it depends on the value of your order and your country’s rules; please check with your local customs authority before ordering. For returns from outside the UK, see Returning from outside the UK below.';
 
 const LEAD_TIMES = `Cinque® pieces are individually made, cast and hallmarked in London. In-stock pieces are typically dispatched within ${IN_STOCK_LEAD_TIME}. Made-to-order pieces are made to the size you enter at checkout and are dispatched within ${MADE_TO_ORDER_LEAD_TIME}. Commissioned pieces have longer lead times, which are confirmed at the time of order.`;
 
-const RETURNS = 'Under the UK Consumer Contracts Regulations, you may cancel an eligible order within 14 days of receipt for a refund. Items must be returned unworn and in their original condition and packaging. Made-to-order pieces are made to the size you give us, and bespoke, commissioned, personalised or altered pieces are made to your specification; none of these are eligible for return unless faulty. Please check your size against our ring size chart before ordering, or email us if you are unsure.';
+// Returns copy lives in lib/returns.ts, shared with checkout and emails.
 
 const FAQ: { question: string; answer: string }[] = [
   {
@@ -58,20 +71,13 @@ const FAQ: { question: string; answer: string }[] = [
     question: 'Are import duties and taxes included in the price?',
     answer: DUTIES,
   },
-  {
-    question: 'What is the returns policy?',
-    answer: RETURNS,
-  },
-  {
-    question: 'How do I return an item?',
-    answer:
-      'To arrange a return, email cindy@cinque.studio with your order number. Return postage is the customer’s responsibility unless the item is faulty. Refunds include the original standard delivery charge and are issued to the original payment method within 14 days of us receiving the returned item.',
-  },
-  {
-    question: 'What if my piece arrives damaged or faulty?',
-    answer:
-      'If a piece arrives damaged or faulty, please contact us within 14 days of receipt with photographs so we can arrange a repair, replacement or refund.',
-  },
+  { question: 'Can I return an in-stock piece?', answer: RETURNS_IN_STOCK },
+  { question: 'Can I return a made-to-order or bespoke piece?', answer: RETURNS_MADE_TO_ORDER },
+  { question: 'Can I exchange a piece?', answer: EXCHANGES },
+  { question: 'How do international returns work?', answer: RETURNS_INTERNATIONAL },
+  { question: 'Is anything deducted from my refund?', answer: RETURNS_FEES },
+  { question: 'How do I return an item?', answer: RETURNS_HOW },
+  { question: 'What if my piece arrives damaged or faulty?', answer: RETURNS_FAULTY },
 ];
 
 export default function ShippingPage() {
@@ -89,7 +95,7 @@ export default function ShippingPage() {
         }}
       />
       <H1>Shipping &amp; Returns</H1>
-      <P2 className="text-oslo">Last updated: October 2026</P2>
+      <P2 className="text-oslo">Last updated: December 2026</P2>
 
       <H3 as="h2" className="font-bold">Processing &amp; lead times</H3>
       <P1>{LEAD_TIMES}</P1>
@@ -118,25 +124,40 @@ export default function ShippingPage() {
         . Estimates are a guide only; the amount you pay is set by customs.
       </P1>
 
-      <H3 as="h2" className="font-bold">Returns</H3>
-      <P1>{RETURNS}</P1>
+      <H3 as="h2" id="returns" className="scroll-mt-[80px] font-bold">
+        Returns: in-stock pieces
+      </H3>
+      <P1>{RETURNS_IN_STOCK}</P1>
+
+      <H3 as="h2" className="font-bold">Returns: made-to-order &amp; bespoke pieces</H3>
+      <P1>
+        {RETURNS_MADE_TO_ORDER_PARTS[0]}
+        <Link href="/ring-size-chart" className="underline underline-offset-4 hover:text-redcurrent">
+          {RETURNS_MADE_TO_ORDER_PARTS[1]}
+        </Link>
+        {RETURNS_MADE_TO_ORDER_PARTS[2]}
+      </P1>
+
+      <H3 as="h2" className="font-bold">Exchanges</H3>
+      <P1>{EXCHANGES}</P1>
+
+      <H3 as="h2" className="font-bold">Returning from outside the UK</H3>
+      <P1>{RETURNS_INTERNATIONAL}</P1>
+
+      <H3 as="h2" className="font-bold">Card &amp; shop fees</H3>
+      <P1>{RETURNS_FEES}</P1>
 
       <H3 as="h2" className="font-bold">How to return</H3>
       <P1>
-        To arrange a return, email{' '}
-        <a href="mailto:cindy@cinque.studio" className="underline underline-offset-4 hover:text-redcurrent">
-          cindy@cinque.studio
-        </a>{' '}
-        with your order number. Return postage is the customer’s responsibility unless the item is
-        faulty. Refunds include the original standard delivery charge and are issued to the
-        original payment method within 14 days of us receiving the returned item.
+        {RETURNS_HOW_PARTS[0]}
+        <a href={`mailto:${RETURNS_EMAIL}`} className="underline underline-offset-4 hover:text-redcurrent">
+          {RETURNS_HOW_PARTS[1]}
+        </a>
+        {RETURNS_HOW_PARTS[2]}
       </P1>
 
       <H3 as="h2" className="font-bold">Faulty items</H3>
-      <P1>
-        If a piece arrives damaged or faulty, please contact us within 14 days of receipt with
-        photographs so we can arrange a repair, replacement or refund.
-      </P1>
+      <P1>{RETURNS_FAULTY}</P1>
     </>
   );
 }
