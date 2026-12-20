@@ -86,7 +86,7 @@ in the buyer's ring size, in sterling silver or yellow gold.
 - Bespoke commissions (other metals, stones or designs) start with an enquiry
   through the contact form or by email. Lead times are confirmed when the
   commission is agreed.
-- Ring sizes are UK letter sizes; a ring size chart is on every ring page.`;
+- Ring sizes are UK letter sizes; a ring size chart, with how to measure, is at ${absoluteUrl('/ring-size-chart')} and on every ring page.`;
 
 const BUYING = `## Buying
 

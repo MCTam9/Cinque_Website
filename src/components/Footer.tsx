@@ -6,7 +6,8 @@ const LINKS: { label: string; href: string; external?: boolean }[] = [
   { label: 'Shipping & Returns', href: '/shipping' },
   { label: 'Privacy Policy', href: '/privacy' },
   { label: 'Terms & Conditions', href: '/terms' },
-  { label: 'Accessibility Statement', href: '/accessibility' },
+  // The Accessibility Statement (/accessibility) stays live, just unlinked here.
+  { label: 'Ring Size Chart', href: '/ring-size-chart' },
 ];
 
 /**
