@@ -385,7 +385,10 @@ export default async function ProductPage({
       {/* Ring size chart — only relevant for rings */}
       {product.category === 'rings' && (
         <div className="mt-[40px] md:mt-[60px]">
-          <RingSizeChart largeSizes={chartLargeSizes(purchaseVariants.map((v) => v.largeSizes))} />
+          <RingSizeChart
+            largeSizes={chartLargeSizes(purchaseVariants.map((v) => v.largeSizes))}
+            guide
+          />
         </div>
       )}
     </ShopLayout>
