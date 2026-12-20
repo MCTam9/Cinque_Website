@@ -39,9 +39,11 @@ const DEFAULTS = {
   email: 'cindy@cinque.studio',
   commissionNote: 'For bespoke commissions,\nkindly include:',
   commissionChecklist: [
+    'Preferred metal (e.g. 9ct, 14ct or 18ct gold, mixed metal)',
+    'Any existing stone to incorporate',
     'Desired timeline',
     'Budget range (if known)',
-    'Any existing stone or piece to incorporate',
+    'Ring size(s) (if known)',
   ],
   responseTime: 'We aim to respond within 2–3 working days.',
   address: 'Cinque® Studio\nLondon, W2',
@@ -147,7 +149,7 @@ export default async function StudioPage() {
   const email = studio?.email?.trim() || DEFAULTS.email;
   const commissionNote = studio?.commissionNote?.trim() || DEFAULTS.commissionNote;
   const checklist =
-    studio?.commissionChecklist?.filter((l) => l?.trim()) ?? [];
+    studio?.commissionChecklist?.map((l) => l?.trim()).filter((l): l is string => !!l) ?? [];
   const commissionChecklist =
     checklist.length > 0 ? checklist : DEFAULTS.commissionChecklist;
   const responseTime = studio?.responseTime?.trim() || DEFAULTS.responseTime;
@@ -352,7 +354,7 @@ export default async function StudioPage() {
       <H2 className="mb-[10px] border-b border-oslo pb-[10px]">Contact</H2>
       <section id="contact" className="mb-[40px] grid grid-cols-1 gap-[30px] md:mb-[60px] md:grid-cols-3">
         <div className="md:col-span-2">
-          <ContactForm />
+          <ContactForm note={commissionNote} fields={commissionChecklist} />
         </div>
         <div className="flex flex-col gap-[20px] text-graphite">
           <Lines text={contactIntro} className="text-graphite" />
@@ -362,14 +364,6 @@ export default async function StudioPage() {
           >
             {email}
           </a>
-          <div className="type-p1 text-graphite">
-            <Lines text={commissionNote} className="mb-[10px] text-graphite" />
-            {commissionChecklist.map((item, i) => (
-              <P1 key={i} className="text-graphite">
-                {item}
-              </P1>
-            ))}
-          </div>
           <Lines text={responseTime} className="text-graphite" />
           <Lines text={address} className="text-graphite" />
         </div>

@@ -498,6 +498,8 @@ export interface ContactMessageInput {
   country?: string;
   /** Rings: the size(s) as the visitor wrote them, e.g. "UK N and UK T". */
   ringSize?: string;
+  /** Answers to the Admin-defined contact form fields, in form order. */
+  details?: Array<{ label: string; value: string }>;
 }
 
 export async function sendContactMessage(
@@ -511,6 +513,7 @@ export async function sendContactMessage(
      ${line('Phone', input.phone)}
      ${line('Country', input.country)}
      ${line('Ring size', input.ringSize)}
+     ${(input.details ?? []).map((d) => line(escapeHtml(d.label), d.value)).join('')}
      <p style="white-space:pre-wrap;">${escapeHtml(input.message)}</p>`
   );
   // reply-to the visitor so Cindy can respond directly from her inbox.

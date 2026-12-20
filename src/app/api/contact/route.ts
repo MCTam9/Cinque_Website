@@ -11,7 +11,12 @@ const contactSchema = z.object({
   email: z.string().trim().email('A valid email is required').max(200),
   phone: z.string().trim().max(40).optional(),
   country: z.string({ required_error: 'Country is required' }).trim().min(1, 'Country is required').max(60),
-  ringSize: z.string().trim().max(120).optional(),
+  ringSize: z.string().trim().max(120).optional(), // pages cached before the Admin-driven fields
+  // Answers to the Admin's "Contact form fields", labelled as the visitor saw them.
+  details: z
+    .array(z.object({ label: z.string().trim().min(1).max(200), value: z.string().trim().max(500) }))
+    .max(12)
+    .optional(),
   message: z.string().trim().min(1, 'Message is required').max(5000),
   // Honeypot — must stay empty. Bots fill it; humans never see it.
   company: z.string().optional(),
@@ -54,6 +59,7 @@ export async function POST(req: Request) {
     phone: parsed.data.phone,
     country: parsed.data.country,
     ringSize: parsed.data.ringSize,
+    details: parsed.data.details?.filter((d) => d.value),
     message: parsed.data.message,
   });
 

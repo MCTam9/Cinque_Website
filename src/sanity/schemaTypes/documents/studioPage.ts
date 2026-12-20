@@ -95,19 +95,19 @@ export const studioPage = defineType({
     }),
     defineField({
       name: 'commissionNote',
-      title: 'Commissions note',
+      title: 'Contact form note',
       type: 'text',
       rows: 2,
       group: 'contact',
-      description: 'Intro to the commissions checklist. Each line break shows as a new line.',
+      description: 'Shown in the contact form above the extra fields below, e.g. "For bespoke commissions, kindly include:". Each line break shows as a new line.',
     }),
     defineField({
       name: 'commissionChecklist',
-      title: 'Commissions checklist',
+      title: 'Contact form fields',
       type: 'array',
       group: 'contact',
       of: [defineArrayMember({ type: 'string' })],
-      description: 'One line per item, e.g. "Desired timeline".',
+      description: 'Each line becomes an optional field in the contact form, using the line as its label, e.g. "Desired timeline". Answers arrive in the enquiry email under the same label. A line mentioning "ring size" also gets the size chart link. Name, email, phone, country and message are always included.',
     }),
     defineField({
       name: 'responseTime',
