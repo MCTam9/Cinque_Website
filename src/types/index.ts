@@ -124,6 +124,7 @@ export interface StudioPageDoc {
   email?: string;
   commissionNote?: string;
   commissionChecklist?: string[];
+  contactFields?: Array<{ label?: string; example?: string }>;
   responseTime?: string;
   address?: string;
   bespokeImage?: SanityImageRef;

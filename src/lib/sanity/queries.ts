@@ -199,6 +199,7 @@ export const studioPageQuery = groq`
     email,
     commissionNote,
     commissionChecklist,
+    contactFields[]{ label, example },
     responseTime,
     address,
     bespokeImage{ alt, asset, crop, hotspot },

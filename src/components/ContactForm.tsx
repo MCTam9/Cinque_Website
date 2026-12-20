@@ -4,6 +4,12 @@ import { useState } from 'react';
 
 type Status = 'idle' | 'sending' | 'sent' | 'error';
 
+/** One Admin-defined field: its label, and grey example text inside the box. */
+export interface ContactField {
+  label: string;
+  example?: string;
+}
+
 /** Max extra fields sent; mirrors the API's limit. */
 const MAX_FIELDS = 12;
 
@@ -11,15 +17,16 @@ const MAX_FIELDS = 12;
  * Public contact form → POST /api/contact → Postmark → cindy@cinque.studio.
  *
  * `fields` comes from Studio Page → Contact → "Contact form fields" in the
- * Admin: each line is an optional input labelled with that line, and its
- * answer is emailed under the same label. `note` sits above them.
+ * Admin: each item is an optional input with its label above and its example
+ * as grey placeholder text; the answer is emailed under the same label.
+ * `note` sits above them.
  */
 export default function ContactForm({
   note,
   fields = [],
 }: {
   note?: string;
-  fields?: string[];
+  fields?: ContactField[];
 }) {
   const extras = fields.slice(0, MAX_FIELDS);
   const [status, setStatus] = useState<Status>('idle');
@@ -38,7 +45,7 @@ export default function ContactForm({
       phone: String(data.get('phone') ?? ''),
       country: String(data.get('country') ?? ''),
       details: extras
-        .map((label, i) => ({ label, value: String(data.get(`detail-${i}`) ?? '').trim() }))
+        .map(({ label }, i) => ({ label, value: String(data.get(`detail-${i}`) ?? '').trim() }))
         .filter((d) => d.value),
       message: String(data.get('message') ?? ''),
       company: String(data.get('company') ?? ''), // honeypot
@@ -112,7 +119,7 @@ export default function ContactForm({
         <p className="type-p1 whitespace-pre-line text-graphite">{note}</p>
       )}
 
-      {extras.map((label, i) => {
+      {extras.map(({ label, example }, i) => {
         const id = `contact-detail-${i}`;
         const ring = /ring\s*size/i.test(label);
         return (
@@ -125,7 +132,7 @@ export default function ContactForm({
               type="text"
               name={`detail-${i}`}
               maxLength={500}
-              placeholder={ring ? 'e.g. UK N, or US 7 and US 10' : undefined}
+              placeholder={example}
               aria-describedby={ring ? `${id}-hint` : undefined}
               className={`${field} placeholder:text-oslo`}
             />

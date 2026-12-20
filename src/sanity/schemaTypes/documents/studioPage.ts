@@ -102,12 +102,46 @@ export const studioPage = defineType({
       description: 'Shown in the contact form above the extra fields below, e.g. "For bespoke commissions, kindly include:". Each line break shows as a new line.',
     }),
     defineField({
-      name: 'commissionChecklist',
+      name: 'contactFields',
       title: 'Contact form fields',
       type: 'array',
       group: 'contact',
+      of: [
+        defineArrayMember({
+          type: 'object',
+          name: 'contactField',
+          fields: [
+            defineField({
+              name: 'label',
+              title: 'Field',
+              type: 'string',
+              description: 'The label above the box, e.g. "Desired timeline".',
+              validation: (r) => r.required(),
+            }),
+            defineField({
+              name: 'example',
+              title: 'Example',
+              type: 'string',
+              description:
+                'Optional. Shown in grey inside the empty box, and gone once the visitor types, e.g. "e.g. Spring 2027".',
+            }),
+          ],
+          preview: { select: { title: 'label', subtitle: 'example' } },
+        }),
+      ],
+      description:
+        'Each item becomes an optional field in the contact form. Answers arrive in the enquiry email under the same label. A field mentioning "ring size" also gets the size chart link. Name, email, phone, country and message are always included.',
+    }),
+    // Superseded by contactFields (plain lines, no examples). Kept hidden so
+    // existing data isn't flagged as unknown; the page only falls back to it
+    // when contactFields is empty.
+    defineField({
+      name: 'commissionChecklist',
+      title: 'Old contact form fields',
+      type: 'array',
+      group: 'contact',
+      hidden: true,
       of: [defineArrayMember({ type: 'string' })],
-      description: 'Each line becomes an optional field in the contact form, using the line as its label, e.g. "Desired timeline". Answers arrive in the enquiry email under the same label. A line mentioning "ring size" also gets the size chart link. Name, email, phone, country and message are always included.',
     }),
     defineField({
       name: 'responseTime',
