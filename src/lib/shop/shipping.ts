@@ -109,6 +109,13 @@ export const TRANSIT_DAYS = {
 export const UK_TRANSIT = `${TRANSIT_DAYS.domestic.min}–${TRANSIT_DAYS.domestic.max} working days`;
 export const INTERNATIONAL_TRANSIT = `${TRANSIT_DAYS.international.min}–${TRANSIT_DAYS.international.max} working days`;
 
+/**
+ * Customer-facing wording, used the same way everywhere: a piece "ships in"
+ * its lead time (leaves the studio), then delivery takes an *estimated*
+ * transit time "after it ships": "Estimated 1–3 working days after it ships".
+ */
+export const deliveryEstimate = (transit: string) => `Estimated ${transit} after it ships`;
+
 /** A cart mixing ready and made-to-order (or backordered) pieces ships as one parcel. */
 export const SHIPS_TOGETHER_NOTE =
   'Your order is sent together in one parcel once every piece is ready.';
@@ -258,11 +265,11 @@ export function shippingQuote(country: ShipCountry): ShippingQuote {
   return domestic
     ? {
         amountPence: SHIPPING_RATES.domesticPence,
-        label: `UK tracked & insured, ${UK_TRANSIT} after dispatch`,
+        label: `UK tracked & insured, estimated ${UK_TRANSIT} after it ships`,
       }
     : {
         amountPence: SHIPPING_RATES.internationalPence,
-        label: `International tracked & insured (UPS), ${INTERNATIONAL_TRANSIT} after dispatch`,
+        label: `International tracked & insured (UPS), estimated ${INTERNATIONAL_TRANSIT} after it ships`,
       };
 }
 

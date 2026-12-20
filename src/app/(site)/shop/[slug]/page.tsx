@@ -33,6 +33,7 @@ import {
   EU_PAUSE_NOTICE,
   INTERNATIONAL_DUTIES_NOTE,
   INTERNATIONAL_TRANSIT,
+  deliveryEstimate,
   SHIPPING_RATES,
   UK_TRANSIT,
   formatPence,
@@ -378,7 +379,7 @@ export default async function ProductPage({
                   <div key={label} className="flex justify-between gap-[10px]">
                     <dt className="text-graphite">
                       {label}
-                      <span className="type-p2 block text-oslo">{transit} after dispatch</span>
+                      <span className="type-p2 block text-oslo">{deliveryEstimate(transit)}</span>
                     </dt>
                     <dd>{value}</dd>
                   </div>
