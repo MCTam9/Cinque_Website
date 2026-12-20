@@ -26,8 +26,8 @@ export const metadata: Metadata = {
  * /shop/<category>; this page always lists everything.
  */
 export default async function ShopPage() {
-  // Grouped by material (gold first), then category in sidebar order, A–Z —
-  // the order ProductGrid lays them out in, so the ItemList below matches.
+  // Material (gold first), then category, A–Z: the order ProductGrid keeps
+  // within each section, so the ItemList below roughly follows the page.
   const products = sortProductsForShop(
     await sanityFetch<Product[]>({
       label: 'shopProducts',

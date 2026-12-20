@@ -4,6 +4,7 @@
  * `sanity typegen` later — this hand-written set keeps the scaffold moving.)
  */
 
+import type { AvailabilityGroup } from '@/lib/shop/availability';
 import type { MaterialGroup } from '@/lib/shop/materials';
 
 export type MetalType =
@@ -173,8 +174,10 @@ export interface ProductCardData {
   variantKey?: string;
   sku?: string;
   inStock: boolean;
-  /** Which Shop section the card sits in (from its default variant's metal). */
+  /** Its default variant's metal group; orders cards within a Shop section. */
   materialGroup: MaterialGroup;
+  /** Which Shop section the card sits in (from its default variant). */
+  availabilityGroup: AvailabilityGroup;
   /** Columns spanned on desktop; mobile caps it at 2. */
   cardSize: CardSize;
   /** Wide cards only: an uncropped-aspect image and its focal point as CSS object-position. */
