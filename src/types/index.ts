@@ -130,10 +130,8 @@ export interface StudioPageDoc {
   address?: string;
   bespokeImage?: SanityImageRef;
   bespokeImages?: SanityImageRef[];
-  bespokeIntro?: unknown; // Portable Text
-  bespokeProcessLabel?: string;
-  bespokeSteps?: { number: string; title: string; body?: unknown }[];
-  bespokeClosing?: unknown; // Portable Text
+  /** Intro, process heading, numbered steps and closing line, as one rich text. */
+  bespokeCopy?: unknown[]; // Portable Text
   seoDescription?: string;
 }
 

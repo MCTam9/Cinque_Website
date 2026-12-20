@@ -204,10 +204,7 @@ export const studioPageQuery = groq`
     address,
     bespokeImage{ alt, asset, crop, hotspot },
     "bespokeImages": bespokeImages[]{ alt, asset, crop, hotspot },
-    bespokeIntro,
-    bespokeProcessLabel,
-    bespokeSteps[]{ number, title, body },
-    bespokeClosing,
+    bespokeCopy,
     seoDescription
   }
 `;

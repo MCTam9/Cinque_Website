@@ -1,4 +1,5 @@
-import { defineArrayMember, defineField, defineType } from 'sanity';
+import { defineField, defineType } from 'sanity';
+import { richTextBlock } from '../objects/richText';
 
 /**
  * Ring Size Chart — a singleton, edited in place from Website → Ring Size
@@ -7,34 +8,7 @@ import { defineArrayMember, defineField, defineType } from 'sanity';
  * chart itself is generated from the size table in code. A section left empty
  * is hidden.
  */
-const richText = defineArrayMember({
-  type: 'block',
-  styles: [{ title: 'Normal', value: 'normal' }],
-  lists: [],
-  marks: {
-    decorators: [
-      { title: 'Bold', value: 'strong' },
-      { title: 'Italic', value: 'em' },
-    ],
-    annotations: [
-      {
-        name: 'link',
-        type: 'object',
-        title: 'Link',
-        fields: [
-          {
-            name: 'href',
-            type: 'url',
-            title: 'Link to',
-            description: 'A page on this site, e.g. /studio#contact, or a full web address.',
-            validation: (r) =>
-              r.uri({ allowRelative: true, scheme: ['http', 'https', 'mailto'] }),
-          },
-        ],
-      },
-    ],
-  },
-});
+const richText = richTextBlock();
 
 export const ringSizeGuide = defineType({
   name: 'ringSizeGuide',

@@ -1,5 +1,6 @@
 import { defineArrayMember, defineField, defineType } from 'sanity';
 import { crop2x3, crop5x7, crop21x9 } from '../imageCrop';
+import { richTextBlock } from '../objects/richText';
 
 /**
  * The Studio page (/studio) — a singleton, like Home: only one exists, edited
@@ -201,10 +202,22 @@ export const studioPage = defineType({
       ],
     }),
     defineField({
+      name: 'bespokeCopy',
+      title: 'Bespoke copy',
+      type: 'array',
+      group: 'bespoke',
+      of: [richTextBlock({ headings: true })],
+      description:
+        'All the Bespoke text in one box: intro, process, closing line. Set a line to "Heading" for a bold sub-heading, e.g. "Bespoke Commission Process" or "01 Conversation"; numbered headings are also read by search engines as the commission steps. Leave empty to hide the text.',
+    }),
+    // Superseded by bespokeCopy, which holds all four as one rich text. Kept
+    // hidden so existing data isn't flagged as unknown; nothing reads them.
+    defineField({
       name: 'bespokeIntro',
       title: 'Bespoke intro',
       type: 'array',
       group: 'bespoke',
+      hidden: true,
       of: [defineArrayMember({ type: 'block' })],
       description: 'The opening paragraphs, above the commission process steps.',
     }),
@@ -213,6 +226,7 @@ export const studioPage = defineType({
       title: 'Process heading',
       type: 'string',
       group: 'bespoke',
+      hidden: true,
       description: 'e.g. "Bespoke Commission Process".',
     }),
     defineField({
@@ -220,6 +234,7 @@ export const studioPage = defineType({
       title: 'Commission process steps',
       type: 'array',
       group: 'bespoke',
+      hidden: true,
       of: [
         defineArrayMember({
           type: 'object',
@@ -260,6 +275,7 @@ export const studioPage = defineType({
       title: 'Closing line',
       type: 'array',
       group: 'bespoke',
+      hidden: true,
       of: [defineArrayMember({ type: 'block' })],
       description:
         'The final call to action below the process steps, e.g. "Contact us to begin a bespoke commission…".',

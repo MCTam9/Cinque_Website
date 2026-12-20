@@ -14,6 +14,10 @@ import { safeHref } from '@/lib/safeHref';
  */
 
 export const components: PortableTextComponents = {
+  block: {
+    // "Heading" in the Admin's rich text (e.g. the Bespoke process steps).
+    h3: ({ children }) => <h3 className="type-h3">{children}</h3>,
+  },
   marks: {
     // Renders standard link annotations. External links open in a new tab;
     // disallowed schemes (e.g. `javascript:`) collapse to `#`.

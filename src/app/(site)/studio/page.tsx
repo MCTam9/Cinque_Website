@@ -2,17 +2,23 @@ import { Fragment } from 'react';
 import Announcements from '@/components/Announcements';
 import type { Metadata } from 'next';
 import Image from 'next/image';
-import Link from 'next/link';
 import Container, { contentPadY } from '@/components/Container';
 import ContactForm, { type ContactField } from '@/components/ContactForm';
 import { PortableText } from '@/components/PortableText';
-import { H1, H2, H3, P1 } from '@/components/typography';
+import { H1, H2, P1 } from '@/components/typography';
 import { sanityFetch } from '@/lib/sanity/fetch';
 import { studioPageQuery } from '@/lib/sanity/queries';
 import { urlFor } from '@/lib/sanity/image';
 import JsonLd from '@/components/JsonLd';
 import { absoluteUrl, INSTAGRAM_URL, SHIPPING } from '@/lib/seo';
 import type { SanityImageRef, StudioPageDoc } from '@/types';
+import {
+  bespokeSteps,
+  contactLine,
+  heading,
+  paragraph,
+  type CopyBlock,
+} from '@/lib/studio/bespokeCopy';
 
 export const revalidate = 60;
 
@@ -88,6 +94,22 @@ const DEFAULTS = {
   ],
 };
 
+/** The built-in Bespoke copy, as the blocks the Admin field holds. */
+function defaultBespokeCopy(): CopyBlock[] {
+  return [
+    ...DEFAULTS.bespokeIntro.map((t, i) => paragraph(`intro${i}`, t)),
+    heading('process', DEFAULTS.bespokeProcessLabel),
+    ...DEFAULTS.bespokeSteps.flatMap((st, i) => [
+      heading(`step${i}`, `${st.number} ${st.title}`),
+      ...st.body.map((t, j) => paragraph(`step${i}p${j}`, t)),
+    ]),
+    contactLine(
+      'closing',
+      ' to begin a bespoke commission. Further details regarding design, timeline, and quotation will follow.'
+    ),
+  ];
+}
+
 function getStudioPage() {
   return sanityFetch<StudioPageDoc | null>({
     label: 'studioPage',
@@ -125,18 +147,6 @@ function Lines({ text, className = '' }: { text: string; className?: string }) {
   );
 }
 
-/** The built-in closing CTA, shown until the Studio sets its own. */
-function BespokeClosingFallback() {
-  return (
-    <P1 className="text-oslo">
-      <Link href="/studio#contact" className="underline underline-offset-4 hover:text-redcurrent">
-        Contact us
-      </Link>{' '}
-      to begin a bespoke commission. Further details regarding design, timeline, and quotation
-      will follow.
-    </P1>
-  );
-}
 
 export default async function StudioPage() {
   const studio = await getStudioPage();
@@ -166,9 +176,10 @@ export default async function StudioPage() {
       : DEFAULTS.contactFields;
   const responseTime = sidebar(studio?.responseTime, DEFAULTS.responseTime);
   const address = sidebar(studio?.address, DEFAULTS.address);
-  const bespokeProcessLabel =
-    studio?.bespokeProcessLabel?.trim() || DEFAULTS.bespokeProcessLabel;
-  const bespokeSteps = studio?.bespokeSteps?.length ? studio.bespokeSteps : null;
+  // One rich-text field in the Admin; empty there stays empty. The built-in
+  // copy stands in only when the Studio Page can't be read at all.
+  const bespokeCopy = studio ? (studio.bespokeCopy ?? []) : defaultBespokeCopy();
+  const bespokeProcess = bespokeSteps(bespokeCopy);
   const bespokeImage = cropped(studio?.bespokeImage, 500, 700);
   const bespokeImages = (studio?.bespokeImages ?? [])
     .filter((i) => i.asset)
@@ -234,21 +245,21 @@ export default async function StudioPage() {
           areaServed: SHIPPING.countries.map((c) => ({ '@type': 'Country', name: c })),
         }}
       />
-      {bespokeSteps && bespokeSteps.length > 0 && (
+      {bespokeProcess.steps.length > 0 && (
         // The bespoke process is already written as ordered steps; marking it
         // up is what lets an answer engine quote the actual process.
         <JsonLd
           data={{
             '@context': 'https://schema.org',
             '@type': 'HowTo',
-            name: bespokeProcessLabel,
+            name: bespokeProcess.name ?? DEFAULTS.bespokeProcessLabel,
             description:
               'How a bespoke commission with Cinque® is made, from first conversation to completion.',
-            step: bespokeSteps.map((st, i) => ({
+            step: bespokeProcess.steps.map((st, i) => ({
               '@type': 'HowToStep',
               position: i + 1,
               name: st.title,
-              text: st.body,
+              text: st.text,
             })),
           }}
         />
@@ -316,38 +327,11 @@ export default async function StudioPage() {
               ))}
             </div>
           )}
-          <div className="flex flex-col gap-[20px] type-p1">
-            {studio?.bespokeIntro ? (
-              <PortableText value={studio.bespokeIntro as never} />
-            ) : (
-              DEFAULTS.bespokeIntro.map((para, i) => <P1 key={i}>{para}</P1>)
-            )}
-          </div>
-
-          <div className="flex flex-col gap-[20px]">
-            <H3 className="font-bold">{bespokeProcessLabel}</H3>
-            {(bespokeSteps ?? DEFAULTS.bespokeSteps).map((step, i) => (
-              <div key={i} className="flex flex-col gap-[10px]">
-                <H3 className="font-bold">
-                  {step.number} {step.title}
-                </H3>
-                <div className="flex flex-col gap-[10px] type-p1">
-                  {bespokeSteps ? (
-                    <PortableText value={step.body as never} />
-                  ) : (
-                    (step.body as string[]).map((para, j) => <P1 key={j}>{para}</P1>)
-                  )}
-                </div>
-              </div>
-            ))}
-          </div>
-
-          {studio?.bespokeClosing ? (
-            <div className="type-p1">
-              <PortableText value={studio.bespokeClosing as never} />
+          {bespokeCopy.length > 0 && (
+            // Headings sit 10px above their first paragraph; everything else 20px.
+            <div className="type-p1 flex flex-col gap-[20px] [&>h3+p]:-mt-[10px] [&>h3]:font-bold">
+              <PortableText value={bespokeCopy as never} />
             </div>
-          ) : (
-            <BespokeClosingFallback />
           )}
         </div>
         {bespokeImage && (
