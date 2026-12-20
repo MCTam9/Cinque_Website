@@ -121,6 +121,8 @@ export interface StudioPageDoc {
   instagramUrl?: string;
   portrait?: SanityImageRef;
   bandImage?: SanityImageRef;
+  /** Intro, email, response time and address beside the form, as one rich text. */
+  contactDetails?: unknown[]; // Portable Text
   contactIntro?: string;
   email?: string;
   commissionNote?: string;

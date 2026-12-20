@@ -32,6 +32,13 @@ export const heading = (key: string, text: string): CopyBlock => ({
   style: 'h3',
 });
 
+/** A paragraph that is one link, e.g. an email address with a mailto: link. */
+export function linkLine(key: string, text: string, href: string): CopyBlock {
+  const block = paragraph(key, [text, ['link']]);
+  block.markDefs = [{ _type: 'link', _key: 'link', href }];
+  return block;
+}
+
 /** "Contact us" linked to the contact form, then the rest of the sentence. */
 export function contactLine(key: string, before: string, after: string): CopyBlock {
   const block = paragraph(key, before, ['Contact us', ['contactLink']], after);
