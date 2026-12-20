@@ -46,6 +46,7 @@ import RingSizeChart from '@/components/RingSizeChart';
 import { chartLargeSizes, largeSizesOf } from '@/lib/shop/ringSizes';
 import type { PortableTextBlock } from '@portabletext/types';
 import type { CollectionRef, ProductCategory, RingOccasion, SanityImageRef, Variant } from '@/types';
+import { getSectionVisibility } from '@/lib/sanity/siteSettings';
 
 // Previously `force-dynamic`, because JsonLd read the CSP nonce via
 // next/headers() and that dynamic API conflicted with generateStaticParams
@@ -140,7 +141,7 @@ export default async function ProductPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const product = await getProduct(slug);
+  const [product, shown] = await Promise.all([getProduct(slug), getSectionVisibility()]);
   if (!product) notFound();
   // Category routes (/shop/rings) are literal segments and win over this one,
   // so a product with such a slug is unreachable; 404 rather than half-render.
@@ -194,7 +195,7 @@ export default async function ProductPage({
       ? [
           {
             label: 'Drop',
-            value: product.collection?.slug ? (
+            value: product.collection?.slug && shown.lookbook ? (
               <Link
                 href={`/lookbook?drop=${product.collection.slug}`}
                 className="underline underline-offset-4 hover:text-redcurrent"

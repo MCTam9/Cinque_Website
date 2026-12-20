@@ -3,12 +3,13 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
+import type { SectionVisibility } from '@/lib/sections';
 import { useCart } from '@/store/cart';
 
-const LINKS = [
+const ALL_LINKS = [
   { label: 'SHOP', href: '/shop' },
-  { label: 'LOOKBOOK', href: '/lookbook' },
-  { label: 'PRESS', href: '/press' },
+  { label: 'LOOKBOOK', href: '/lookbook', section: 'lookbook' },
+  { label: 'PRESS', href: '/press', section: 'press' },
   { label: 'STUDIO', href: '/studio' },
 ] as const;
 
@@ -23,7 +24,9 @@ const linkClass = (active: boolean) =>
       : 'text-graphite hover:text-redcurrent'
   }`;
 
-export default function Nav() {
+export default function Nav({ sections }: { sections: SectionVisibility }) {
+  // Lookbook and Press only while shown (Site Settings).
+  const LINKS = ALL_LINKS.filter((l) => !('section' in l) || sections[l.section]);
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [mounted, setMounted] = useState(false);

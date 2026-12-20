@@ -1,6 +1,7 @@
 import Nav from '@/components/Nav';
 import Footer from '@/components/Footer';
 import SiteNotFound from './(site)/not-found';
+import { getSectionVisibility } from '@/lib/sanity/siteSettings';
 
 /**
  * Root 404 for unmatched URLs. These don't belong to the (site) route group, so
@@ -9,10 +10,11 @@ import SiteNotFound from './(site)/not-found';
  * back. `notFound()` thrown inside (site) pages renders (site)/not-found.tsx on
  * its own, already inside the layout's chrome.
  */
-export default function GlobalNotFound() {
+export default async function GlobalNotFound() {
+  const sections = await getSectionVisibility();
   return (
     <>
-      <Nav />
+      <Nav sections={sections} />
       <main className="min-h-screen">
         <SiteNotFound />
       </main>

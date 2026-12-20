@@ -7,6 +7,7 @@ import { collectionBySlugQuery, collectionSlugsQuery } from '@/lib/sanity/querie
 import { PageBuilder, type PageBlock } from '@/components/PageBuilder';
 import Container, { contentPadY } from '@/components/Container';
 import { H1, P2 } from '@/components/typography';
+import { getSectionVisibility } from '@/lib/sanity/siteSettings';
 
 export const revalidate = 60;
 
@@ -53,7 +54,7 @@ export default async function CollectionPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const doc = await getDoc(slug);
+  const [doc, shown] = await Promise.all([getDoc(slug), getSectionVisibility()]);
   if (!doc) notFound();
 
   return (
@@ -66,12 +67,14 @@ export default async function CollectionPage({
           <P2 className="text-oslo">Drop {String(doc.dropNumber).padStart(2, '0')}</P2>
         )}
         <H1>{doc.title}</H1>
-        <Link
-          href={`/lookbook?drop=${doc.slug}`}
-          className="type-p1 w-fit text-oslo underline underline-offset-4 hover:text-redcurrent"
-        >
-          View in Lookbook
-        </Link>
+        {shown.lookbook && (
+          <Link
+            href={`/lookbook?drop=${doc.slug}`}
+            className="type-p1 w-fit text-oslo underline underline-offset-4 hover:text-redcurrent"
+          >
+            View in Lookbook
+          </Link>
+        )}
       </header>
       <PageBuilder blocks={doc.content} />
     </Container>

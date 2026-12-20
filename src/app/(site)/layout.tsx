@@ -2,6 +2,7 @@ import { Analytics } from '@vercel/analytics/next';
 import Nav from '@/components/Nav';
 import Footer from '@/components/Footer';
 import ImageColorReveal from '@/components/ImageColorReveal';
+import { getSectionVisibility } from '@/lib/sanity/siteSettings';
 
 /**
  * Shared chrome for all public marketing/shop pages. Sanity Studio (/admin)
@@ -11,7 +12,8 @@ import ImageColorReveal from '@/components/ImageColorReveal';
  * reason: the Studio is not part of the storefront, and its pageviews would
  * both skew the numbers and eat into the plan's event allowance.
  */
-export default function SiteLayout({ children }: { children: React.ReactNode }) {
+export default async function SiteLayout({ children }: { children: React.ReactNode }) {
+  const sections = await getSectionVisibility();
   return (
     <>
       {/* Skip link — hidden until keyboard-focused, then jumps past the nav. */}
@@ -21,7 +23,7 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
       >
         Skip to content
       </a>
-      <Nav />
+      <Nav sections={sections} />
       <main id="main-content" className="min-h-screen">
         {children}
       </main>

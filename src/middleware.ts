@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { ALL_VISIBLE, sectionOf, siteSettingsQuery, visibilityFrom, type SectionVisibility } from '@/lib/sections';
 
 /**
  * Content-Security-Policy, applied per-request.
@@ -172,6 +173,31 @@ function routeByHost(request: NextRequest): NextResponse | null {
   return null;
 }
 
+/**
+ * Site Settings' section switches, for the redirect. Read from Sanity's
+ * public CDN only on Lookbook and Press requests, and kept for a minute per
+ * instance, so a switch takes effect within about a minute. Any failure shows
+ * the section: an outage should never hide one.
+ */
+const SETTINGS_TTL_MS = 60_000;
+let settingsCache: { at: number; value: SectionVisibility } | null = null;
+
+async function sectionVisibility(): Promise<SectionVisibility> {
+  if (settingsCache && Date.now() - settingsCache.at < SETTINGS_TTL_MS) return settingsCache.value;
+  let value = ALL_VISIBLE;
+  try {
+    const projectId = process.env.NEXT_PUBLIC_SANITY_PROJECT_ID;
+    const dataset = process.env.NEXT_PUBLIC_SANITY_DATASET;
+    const url = `https://${projectId}.apicdn.sanity.io/v2024-01-01/data/query/${dataset}?query=${encodeURIComponent(siteSettingsQuery)}`;
+    const res = await fetch(url, { signal: AbortSignal.timeout(2000) });
+    if (res.ok) value = visibilityFrom((await res.json()).result);
+  } catch {
+    // Keep ALL_VISIBLE.
+  }
+  settingsCache = { at: Date.now(), value };
+  return value;
+}
+
 /** The checkout flow, which gets the strict policy. */
 function isCheckoutPath(pathname: string): boolean {
   return ['/cart', '/checkout'].some(
@@ -179,11 +205,18 @@ function isCheckoutPath(pathname: string): boolean {
   );
 }
 
-export function middleware(request: NextRequest) {
+export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   const routed = routeByHost(request);
   if (routed) return routed;
+
+  // A section hidden in Site Settings (lib/sections.ts): its pages go Home.
+  // Temporary (307), as it may come back.
+  const section = sectionOf(pathname);
+  if (section && !(await sectionVisibility())[section]) {
+    return NextResponse.redirect(new URL('/', request.url), 307);
+  }
 
   // Sanity Studio (CMS editor) is mounted at /admin and needs the relaxed CSP.
   if (pathname === '/admin' || pathname.startsWith('/admin/')) {

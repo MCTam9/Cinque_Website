@@ -13,6 +13,7 @@ import { press } from './documents/press';
 import { page } from './documents/page';
 import { homePage } from './documents/homePage';
 import { studioPage } from './documents/studioPage';
+import { siteSettings } from './documents/siteSettings';
 import { stripeEvent } from './documents/stripeEvent';
 import { abandonedCheckout, cartReminder, reminderOptOut } from './documents/abandonedCheckout';
 import { bespokeOrder } from './documents/bespokeOrder';
@@ -32,6 +33,7 @@ export const schemaTypes: SchemaTypeDefinition[] = [
   page,
   homePage,
   studioPage,
+  siteSettings,
   announcement,
   stripeEvent,
   bespokeOrder,
