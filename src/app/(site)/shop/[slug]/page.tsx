@@ -376,9 +376,9 @@ export default async function ProductPage({
                   ],
                 ].map(([label, transit, value]) => (
                   <div key={label} className="flex justify-between gap-[10px]">
-                    <dt className="text-oslo">
+                    <dt className="text-graphite">
                       {label}
-                      <span className="type-p2 block">{transit} after dispatch</span>
+                      <span className="type-p2 block text-oslo">{transit} after dispatch</span>
                     </dt>
                     <dd>{value}</dd>
                   </div>
