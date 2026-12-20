@@ -15,13 +15,14 @@ import {
   EXCHANGES,
   RETURNS_EMAIL,
   RETURNS_FAULTY,
-  RETURNS_FEES,
   RETURNS_HOW,
-  RETURNS_HOW_PARTS,
+  RETURNS_HOW_INTRO_PARTS,
   RETURNS_INTERNATIONAL,
   RETURNS_IN_STOCK,
   RETURNS_MADE_TO_ORDER,
   RETURNS_MADE_TO_ORDER_PARTS,
+  RETURNS_REFUNDS,
+  RETURNS_UK,
 } from '@/lib/returns';
 
 export const metadata: Metadata = {
@@ -48,7 +49,7 @@ const SHIPPING_COSTS = `UK delivery is ${formatPence(SHIPPING_RATES.domesticPenc
 const DESTINATIONS = `${SHIPPING_REACH} Orders are sent via a tracked, insured service; an estimated delivery window and tracking details are provided at checkout and by email once your order ships.`;
 
 // Must match importCharges() in lib/shop/shipping.ts (every destination 'buyer').
-const DUTIES = 'For orders outside the United Kingdom, our prices and delivery charges do not include import duties, taxes (such as sales tax, GST or consumption tax) or carrier handling fees. These are set by the customs authority of the destination country, collected by the carrier or postal service before or on delivery, and are the recipient’s responsibility. We cannot predict the exact amount, as it depends on the value of your order and your country’s rules; please check with your local customs authority before ordering. For returns from outside the UK, see Returning from outside the UK below.';
+const DUTIES = 'For orders outside the United Kingdom, our prices and delivery charges do not include import duties, taxes (such as sales tax, GST or consumption tax) or carrier handling fees. These are set by the customs authority of the destination country, collected by the carrier or postal service before or on delivery, and are the recipient’s responsibility. We cannot predict the exact amount, as it depends on the value of your order and your country’s rules; please check with your local customs authority before ordering. For returns from outside the UK, see How to return below.';
 
 const LEAD_TIMES = `Cinque® pieces are individually made, cast and hallmarked in London. In-stock pieces are typically dispatched within ${IN_STOCK_LEAD_TIME}. Made-to-order pieces are made to the size you enter at checkout and are dispatched within ${MADE_TO_ORDER_LEAD_TIME}. Commissioned pieces have longer lead times, which are confirmed at the time of order.`;
 
@@ -74,9 +75,9 @@ const FAQ: { question: string; answer: string }[] = [
   { question: 'Can I return an in-stock piece?', answer: RETURNS_IN_STOCK },
   { question: 'Can I return a made-to-order or bespoke piece?', answer: RETURNS_MADE_TO_ORDER },
   { question: 'Can I exchange a piece?', answer: EXCHANGES },
-  { question: 'How do international returns work?', answer: RETURNS_INTERNATIONAL },
-  { question: 'Is anything deducted from my refund?', answer: RETURNS_FEES },
   { question: 'How do I return an item?', answer: RETURNS_HOW },
+  { question: 'How do international returns work?', answer: RETURNS_INTERNATIONAL },
+  { question: 'How do refunds and fees work?', answer: RETURNS_REFUNDS },
   { question: 'What if my piece arrives damaged or faulty?', answer: RETURNS_FAULTY },
 ];
 
@@ -141,20 +142,25 @@ export default function ShippingPage() {
       <H3 as="h2" className="font-bold">Exchanges</H3>
       <P1>{EXCHANGES}</P1>
 
-      <H3 as="h2" className="font-bold">Returning from outside the UK</H3>
-      <P1>{RETURNS_INTERNATIONAL}</P1>
-
-      <H3 as="h2" className="font-bold">Card &amp; shop fees</H3>
-      <P1>{RETURNS_FEES}</P1>
-
       <H3 as="h2" className="font-bold">How to return</H3>
       <P1>
-        {RETURNS_HOW_PARTS[0]}
+        {RETURNS_HOW_INTRO_PARTS[0]}
         <a href={`mailto:${RETURNS_EMAIL}`} className="underline underline-offset-4 hover:text-redcurrent">
-          {RETURNS_HOW_PARTS[1]}
+          {RETURNS_HOW_INTRO_PARTS[1]}
         </a>
-        {RETURNS_HOW_PARTS[2]}
+        {RETURNS_HOW_INTRO_PARTS[2]}
       </P1>
+      <ul className="type-p1 list-disc space-y-[8px] pl-[20px] text-graphite">
+        <li>
+          <strong>In the UK:</strong> {RETURNS_UK}
+        </li>
+        <li>
+          <strong>Outside the UK:</strong> {RETURNS_INTERNATIONAL}
+        </li>
+      </ul>
+
+      <H3 as="h2" className="font-bold">Refunds &amp; fees</H3>
+      <P1>{RETURNS_REFUNDS}</P1>
 
       <H3 as="h2" className="font-bold">Faulty items</H3>
       <P1>{RETURNS_FAULTY}</P1>

@@ -100,14 +100,16 @@ const BUYING = `## Buying
 - Orders outside the UK may attract import duties and taxes, payable by the
   recipient.
 - Returns: in-stock pieces can be returned or exchanged within 14 days of
-  receipt, unworn and in original condition and packaging. Refunds have 5%
-  card and online-shop fees deducted. UK customers send returns themselves;
-  from outside the UK we send a prepaid, insured UPS label (around
-  ${RETURN_LABEL_ESTIMATE} for silver pieces) and deduct its cost. Exchanges: the customer
-  covers the return and we send the replacement free.
-- Made-to-order, bespoke, commissioned, personalised or altered pieces can't
-  be returned or exchanged unless faulty. Faulty items: prepaid return label
-  at our cost, and a full refund, repair or replacement with no deductions.`;
+  delivery (tell us within 14 days, then send back within 14 days), unworn and
+  in original condition and packaging. Change-of-mind refunds have 5% card and
+  shop fees deducted (never on exchanges or faulty items). UK customers return
+  via a tracked, insured service (or request a prepaid label at cost); from
+  outside the UK we email a prepaid, insured UPS label (around
+  ${RETURN_LABEL_ESTIMATE} for silver pieces) and deduct its cost.
+  Exchanges: the customer covers return postage and we ship the replacement free.
+- Made-to-order, bespoke, personalised (e.g. engraved) or resized pieces can't be returned or
+  exchanged unless faulty. Faulty items: prepaid return label at our cost, and
+  a full refund within 30 days (no deductions), or repair/replacement after 30 days.`;
 
 /** The Pages list, without any section hidden in Site Settings. */
 const pages = (shown: SectionVisibility) => `## Pages
