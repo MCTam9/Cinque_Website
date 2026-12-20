@@ -5,9 +5,11 @@ import { crop2x3, crop5x7, crop21x9 } from '../imageCrop';
  * The Studio page (/studio) — a singleton, like Home: only one exists, edited
  * in place, never created or deleted.
  *
- * Every field is optional. Left blank, the page falls back to the built-in copy
+ * Every field is optional. Left blank, most fall back to the built-in copy
  * and Figma imagery it shipped with, so /studio always renders in full — the
- * same degrade-gracefully rule the rest of the storefront follows.
+ * same degrade-gracefully rule the rest of the storefront follows. The contact
+ * sidebar (intro, email, response time, address) is the exception: left empty,
+ * a line is hidden.
  */
 export const studioPage = defineType({
   name: 'studioPage',
@@ -84,14 +86,14 @@ export const studioPage = defineType({
       type: 'text',
       rows: 2,
       group: 'contact',
-      description: 'The line above the email address, beside the contact form.',
+      description: 'The line above the email address, beside the contact form. Leave empty to hide it.',
     }),
     defineField({
       name: 'email',
       title: 'Contact email',
       type: 'string',
       group: 'contact',
-      description: 'Shown as a mailto link. This does not change where the form sends.',
+      description: 'Shown as a mailto link. This does not change where the form sends. Leave empty to hide it.',
     }),
     defineField({
       name: 'commissionNote',
@@ -148,7 +150,7 @@ export const studioPage = defineType({
       title: 'Response time',
       type: 'string',
       group: 'contact',
-      description: 'e.g. "We aim to respond within 2–3 working days."',
+      description: 'e.g. "We aim to respond within 2–3 working days." Leave empty to hide it.',
     }),
     defineField({
       name: 'address',
@@ -156,7 +158,7 @@ export const studioPage = defineType({
       type: 'text',
       rows: 3,
       group: 'contact',
-      description: 'Each line break shows as a new line.',
+      description: 'Each line break shows as a new line. Leave empty to hide it.',
     }),
 
     // ── Bespoke (below Contact) ──

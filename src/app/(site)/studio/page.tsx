@@ -145,8 +145,12 @@ export default async function StudioPage() {
   const instagram = studio?.instagramUrl?.trim() || INSTAGRAM;
   const portrait = cropped(studio?.portrait, 500, 700);
   const band = cropped(studio?.bandImage, 2100, 900);
-  const contactIntro = studio?.contactIntro?.trim() || DEFAULTS.contactIntro;
-  const email = studio?.email?.trim() || DEFAULTS.email;
+  // The contact sidebar: whatever the Admin holds, and a field left empty
+  // stays empty. Built-in copy only when the Studio Page can't be read at all.
+  const sidebar = (value: string | undefined, fallback: string) =>
+    studio ? (value?.trim() ?? '') : fallback;
+  const contactIntro = sidebar(studio?.contactIntro, DEFAULTS.contactIntro);
+  const email = sidebar(studio?.email, DEFAULTS.email);
   const commissionNote = studio?.commissionNote?.trim() || DEFAULTS.commissionNote;
   // Admin list first; then the old plain-line list it replaced; then built-in.
   const fromAdmin: ContactField[] = (studio?.contactFields ?? [])
@@ -160,8 +164,8 @@ export default async function StudioPage() {
     : fromOldList.length
       ? fromOldList
       : DEFAULTS.contactFields;
-  const responseTime = studio?.responseTime?.trim() || DEFAULTS.responseTime;
-  const address = studio?.address?.trim() || DEFAULTS.address;
+  const responseTime = sidebar(studio?.responseTime, DEFAULTS.responseTime);
+  const address = sidebar(studio?.address, DEFAULTS.address);
   const bespokeProcessLabel =
     studio?.bespokeProcessLabel?.trim() || DEFAULTS.bespokeProcessLabel;
   const bespokeSteps = studio?.bespokeSteps?.length ? studio.bespokeSteps : null;
@@ -189,7 +193,7 @@ export default async function StudioPage() {
           name: 'Cinque® Studio',
           url: absoluteUrl('/studio'),
           parentOrganization: { '@id': absoluteUrl('/#organization') },
-          email,
+          email: email || undefined,
           image: portrait ?? undefined,
           description: studio?.seoDescription?.trim() || DEFAULTS.seoDescription,
           founder: { '@type': 'Person', name: 'Cindy Liu' },
@@ -365,15 +369,17 @@ export default async function StudioPage() {
           <ContactForm note={commissionNote} fields={contactFields} />
         </div>
         <div className="flex flex-col gap-[20px] text-graphite">
-          <Lines text={contactIntro} className="text-graphite" />
-          <a
-            href={`mailto:${email}`}
-            className="type-p1 w-fit text-graphite underline underline-offset-4 hover:text-redcurrent"
-          >
-            {email}
-          </a>
-          <Lines text={responseTime} className="text-graphite" />
-          <Lines text={address} className="text-graphite" />
+          {contactIntro && <Lines text={contactIntro} className="text-graphite" />}
+          {email && (
+            <a
+              href={`mailto:${email}`}
+              className="type-p1 w-fit text-graphite underline underline-offset-4 hover:text-redcurrent"
+            >
+              {email}
+            </a>
+          )}
+          {responseTime && <Lines text={responseTime} className="text-graphite" />}
+          {address && <Lines text={address} className="text-graphite" />}
         </div>
       </section>
 

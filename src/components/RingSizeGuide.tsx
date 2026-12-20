@@ -6,7 +6,7 @@ import type { RingSizeGuideDoc } from '@/lib/sanity/ringSizeGuide';
 
 const link = 'underline underline-offset-4 hover:text-redcurrent';
 
-/** Built-in copy, used for any section the Admin's Ring Size Chart leaves empty. */
+/** Built-in copy, used only when the Admin's Ring Size Chart can't be read. */
 const DEFAULT_HOW_TO_MEASURE = (
   <>
     <P1>
@@ -42,7 +42,8 @@ const DEFAULT_TIPS = (
 /**
  * How to measure, and tips: above the chart on /ring-size-chart and inside the
  * chart on ring product pages. Copy comes from Admin → Website → Ring Size
- * Chart (`content`), section by section, else the built-in text above.
+ * Chart (`content`); a section left empty there is left out, heading and all.
+ * The built-in text above stands in only when there is no `content` at all.
  * `headingAs` keeps the outline right: h2 on the page, h3 inside a product
  * page's chart. `compact` tightens paragraph spacing for the product page.
  */
@@ -55,17 +56,26 @@ export default function RingSizeGuide({
   headingAs?: ElementType;
   compact?: boolean;
 }) {
-  const body = (blocks: unknown[] | null | undefined, fallback: ReactNode) => (
-    <div className={`type-p1 flex flex-col text-graphite ${compact ? 'gap-[10px]' : 'gap-[20px]'}`}>
-      {blocks?.length ? <PortableText value={blocks as never} /> : fallback}
-    </div>
-  );
+  const section = (
+    title: string,
+    blocks: unknown[] | null | undefined,
+    fallback: ReactNode
+  ) => {
+    const text = content ? (blocks?.length ? <PortableText value={blocks as never} /> : null) : fallback;
+    if (!text) return null;
+    return (
+      <>
+        <H3 as={headingAs} className="font-bold">{title}</H3>
+        <div className={`type-p1 flex flex-col text-graphite ${compact ? 'gap-[10px]' : 'gap-[20px]'}`}>
+          {text}
+        </div>
+      </>
+    );
+  };
   return (
     <>
-      <H3 as={headingAs} className="font-bold">How to measure</H3>
-      {body(content?.howToMeasure, DEFAULT_HOW_TO_MEASURE)}
-      <H3 as={headingAs} className="font-bold">Tips</H3>
-      {body(content?.tips, DEFAULT_TIPS)}
+      {section('How to measure', content?.howToMeasure, DEFAULT_HOW_TO_MEASURE)}
+      {section('Tips', content?.tips, DEFAULT_TIPS)}
     </>
   );
 }
