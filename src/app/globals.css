@@ -82,7 +82,7 @@
    images show in colour. Respects reduced-motion.
 
    Every image shows in colour until its photo has loaded, then fades to
-   black & white over 3s. <ImageColorReveal> adds `.bw-in` on each load — the
+   black & white over 5s. <ImageColorReveal> adds `.bw-in` on each load — the
    first load, a client-side page change, a lazy image scrolled near, or a new
    photo in the same element (switching Lookbook drops) — so the fade plays
    whenever a photo appears, not when an element happens to mount. No
@@ -108,7 +108,7 @@
     filter: grayscale(0);
   }
   .img-bw.bw-in {
-    animation: img-bw-intro 3s ease;
+    animation: img-bw-intro 5s ease;
   }
   @media (hover: hover) {
     .img-bw:hover,
