@@ -154,6 +154,15 @@ export const studioPage = defineType({
       description: 'e.g. "We aim to respond within 2–3 working days." Leave empty to hide it.',
     }),
     defineField({
+      name: 'thankYouMessage',
+      title: 'Thank-you message',
+      type: 'text',
+      rows: 2,
+      group: 'contact',
+      description:
+        'Shown under the contact form once a message is sent. Left empty, it says just "Thank you — your message has been sent." so visitors always know it went through.',
+    }),
+    defineField({
       name: 'address',
       title: 'Address',
       type: 'text',

@@ -346,7 +346,15 @@ export default async function StudioPage() {
       <H2 className="mb-[10px] border-b border-oslo pb-[10px]">Contact</H2>
       <section id="contact" className="mb-[40px] grid grid-cols-1 gap-[30px] md:mb-[60px] md:grid-cols-3">
         <div className="md:col-span-2">
-          <ContactForm note={commissionNote} fields={contactFields} />
+          <ContactForm
+            note={commissionNote}
+            fields={contactFields}
+            thankYou={
+              studio
+                ? studio.thankYouMessage
+                : 'Thank you — your message has been sent. We aim to respond within 2–3 working days.'
+            }
+          />
         </div>
         <div className="flex flex-col gap-[20px] text-graphite">
           {contactIntro && <Lines text={contactIntro} className="text-graphite" />}
