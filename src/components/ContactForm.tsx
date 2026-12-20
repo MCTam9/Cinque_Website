@@ -140,7 +140,7 @@ export default function ContactForm({
               <p id={`${id}-hint`} className="type-p2 text-oslo">
                 Not sure?{' '}
                 <a
-                  href="/shop/rings#ring-size-chart"
+                  href="/ring-size-chart"
                   target="_blank"
                   rel="noopener"
                   className="underline underline-offset-4 hover:text-redcurrent"

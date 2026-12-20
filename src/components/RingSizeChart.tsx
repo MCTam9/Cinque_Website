@@ -18,19 +18,23 @@ export const RING_SIZE_CHART_ID = 'ring-size-chart';
  * On the PDP: G–T, plus a product's larger sizes (and their surcharge) when it
  * has them. `showAll` (shop and rings pages): every size G–Z, with a note that
  * the larger ones are on selected gold rings, priced on the product page.
+ * `alwaysOpen` (the /ring-size-chart page): no toggle, the table is the page.
  */
 export default function RingSizeChart({
   largeSizes,
   showAll = false,
+  alwaysOpen = false,
 }: {
   largeSizes?: LargeSizes | null;
   showAll?: boolean;
+  alwaysOpen?: boolean;
 }) {
   const rows = showAll ? RING_SIZE_ROWS : RING_SIZE_ROWS.slice(0, ringRowCount(largeSizes));
   const firstLarge = rows.find((_, i) => isLargeRow(i))?.uk;
   const lastSize = rows[rows.length - 1].uk;
   const surcharge = largeSizes?.surchargeGBP ?? 0;
-  const [open, setOpen] = useState(false);
+  const [toggled, setOpen] = useState(false);
+  const open = alwaysOpen || toggled;
 
   useEffect(() => {
     const openIfTargeted = () => {
@@ -43,18 +47,20 @@ export default function RingSizeChart({
 
   return (
     <div id={RING_SIZE_CHART_ID} className="scroll-mt-[20px]">
-      <button
-        type="button"
-        onClick={() => setOpen((v) => !v)}
-        aria-expanded={open}
-        className="type-h3 flex w-full items-center justify-between border-b border-oslo pb-[10px] text-left"
-      >
-        <span>Ring size chart</span>
-        <span className="text-oslo">{open ? '−' : '+'}</span>
-      </button>
+      {!alwaysOpen && (
+        <button
+          type="button"
+          onClick={() => setOpen((v) => !v)}
+          aria-expanded={open}
+          className="type-h3 flex w-full items-center justify-between border-b border-oslo pb-[10px] text-left"
+        >
+          <span>Ring size chart</span>
+          <span className="text-oslo">{open ? '−' : '+'}</span>
+        </button>
+      )}
 
       {open && (
-        <div className="mt-[10px] overflow-x-auto">
+        <div className={alwaysOpen ? 'overflow-x-auto' : 'mt-[10px] overflow-x-auto'}>
           <table className="type-p1 text-left">
             <thead className="text-oslo">
               <tr>

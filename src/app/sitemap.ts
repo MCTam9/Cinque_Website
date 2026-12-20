@@ -54,6 +54,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...(shown.lookbook ? [['/lookbook', 0.7] as [string, number]] : []),
     ...(shown.press ? [['/press', 0.6] as [string, number]] : []),
     ['/studio', 0.7],
+    ['/ring-size-chart', 0.4],
     ['/shipping', 0.3],
     ['/privacy', 0.2],
     ['/terms', 0.2],
