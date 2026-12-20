@@ -82,12 +82,17 @@
    images show in colour. Respects reduced-motion.
 
    Every image shows in colour until its photo has loaded, then fades to
-   black & white over 5s. <ImageColorReveal> adds `.bw-in` on each load — the
+   black & white over 6s. <ImageColorReveal> adds `.bw-in` on each load — the
    first load, a client-side page change, a lazy image scrolled near, or a new
    photo in the same element (switching Lookbook drops) — so the fade plays
    whenever a photo appears, not when an element happens to mount. No
    fill-mode, so once the fade ends the resting grayscale(1) takes over again
    and the hover / tap reveals work exactly as before.
+
+   An animation outranks the hover rule, so a pointer (or finger) arriving
+   mid-fade would wait for the fade to end. <ImageColorReveal> swaps `.bw-in`
+   for `.bw-done` on contact instead: the fade stops where it is, and the
+   500ms transition takes it from there to colour.
    ─────────────────────────────────────────────────────────────── */
 /* Outside @layer so Tailwind never purges it. */
 @keyframes img-bw-intro {
@@ -104,11 +109,11 @@
     filter: grayscale(1);
     transition: filter 500ms ease;
   }
-  .img-bw:not(.bw-in) {
+  .img-bw:not(.bw-in):not(.bw-done) {
     filter: grayscale(0);
   }
   .img-bw.bw-in {
-    animation: img-bw-intro 5s ease;
+    animation: img-bw-intro 6s ease;
   }
   @media (hover: hover) {
     .img-bw:hover,
