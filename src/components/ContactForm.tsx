@@ -4,8 +4,31 @@ import { useState } from 'react';
 
 type Status = 'idle' | 'sending' | 'sent' | 'error';
 
-/** Public contact form → POST /api/contact → Postmark → cindy@cinque.studio. */
-export default function ContactForm() {
+/** One Admin-defined field: its label, and grey example text inside the box. */
+export interface ContactField {
+  label: string;
+  example?: string;
+}
+
+/** Max extra fields sent; mirrors the API's limit. */
+const MAX_FIELDS = 12;
+
+/**
+ * Public contact form → POST /api/contact → Postmark → cindy@cinque.studio.
+ *
+ * `fields` comes from Studio Page → Contact → "Contact form fields" in the
+ * Admin: each item is an optional input with its label above and its example
+ * as grey placeholder text; the answer is emailed under the same label.
+ * `note` sits above them.
+ */
+export default function ContactForm({
+  note,
+  fields = [],
+}: {
+  note?: string;
+  fields?: ContactField[];
+}) {
+  const extras = fields.slice(0, MAX_FIELDS);
   const [status, setStatus] = useState<Status>('idle');
   const [error, setError] = useState<string>('');
 
@@ -21,7 +44,9 @@ export default function ContactForm() {
       email: String(data.get('email') ?? ''),
       phone: String(data.get('phone') ?? ''),
       country: String(data.get('country') ?? ''),
-      ringSize: String(data.get('ringSize') ?? ''),
+      details: extras
+        .map(({ label }, i) => ({ label, value: String(data.get(`detail-${i}`) ?? '').trim() }))
+        .filter((d) => d.value),
       message: String(data.get('message') ?? ''),
       company: String(data.get('company') ?? ''), // honeypot
     };
@@ -90,32 +115,44 @@ export default function ContactForm() {
         />
       </label>
 
-      <div className="flex flex-col gap-1">
-        <label htmlFor="contact-ring-size" className="type-p1 text-graphite">
-          Ring size(s) <span className="text-oslo">(optional)</span>
-        </label>
-        <input
-          id="contact-ring-size"
-          type="text"
-          name="ringSize"
-          maxLength={120}
-          placeholder="e.g. UK N, or US 7 and US 10"
-          aria-describedby="contact-ring-size-hint"
-          className={`${field} placeholder:text-oslo`}
-        />
-        <p id="contact-ring-size-hint" className="type-p2 text-oslo">
-          For rings. Not sure?{' '}
-          <a
-            href="/shop/rings#ring-size-chart"
-            target="_blank"
-            rel="noopener"
-            className="underline underline-offset-4 hover:text-redcurrent"
-          >
-            Ring size chart
-          </a>
-          , or just say so and we&rsquo;ll help you measure.
-        </p>
-      </div>
+      {note && extras.length > 0 && (
+        <p className="type-p1 whitespace-pre-line text-graphite">{note}</p>
+      )}
+
+      {extras.map(({ label, example }, i) => {
+        const id = `contact-detail-${i}`;
+        const ring = /ring\s*size/i.test(label);
+        return (
+          <div key={id} className="flex flex-col gap-1">
+            <label htmlFor={id} className="type-p1 text-graphite">
+              {label}
+            </label>
+            <input
+              id={id}
+              type="text"
+              name={`detail-${i}`}
+              maxLength={500}
+              placeholder={example}
+              aria-describedby={ring ? `${id}-hint` : undefined}
+              className={`${field} placeholder:text-oslo`}
+            />
+            {ring && (
+              <p id={`${id}-hint`} className="type-p2 text-oslo">
+                Not sure?{' '}
+                <a
+                  href="/shop/rings#ring-size-chart"
+                  target="_blank"
+                  rel="noopener"
+                  className="underline underline-offset-4 hover:text-redcurrent"
+                >
+                  Ring size chart
+                </a>
+                , or just say so and we&rsquo;ll help you measure.
+              </p>
+            )}
+          </div>
+        );
+      })}
 
       <label className="flex flex-col gap-1">
         <span className="type-p1 text-graphite">Message*</span>

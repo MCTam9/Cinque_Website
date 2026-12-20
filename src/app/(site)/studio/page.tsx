@@ -4,7 +4,7 @@ import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
 import Container, { contentPadY } from '@/components/Container';
-import ContactForm from '@/components/ContactForm';
+import ContactForm, { type ContactField } from '@/components/ContactForm';
 import { PortableText } from '@/components/PortableText';
 import { H1, H2, H3, P1 } from '@/components/typography';
 import { sanityFetch } from '@/lib/sanity/fetch';
@@ -38,11 +38,13 @@ const DEFAULTS = {
     'For bespoke commissions, custom variations, or general enquiries, please email:',
   email: 'cindy@cinque.studio',
   commissionNote: 'For bespoke commissions,\nkindly include:',
-  commissionChecklist: [
-    'Desired timeline',
-    'Budget range (if known)',
-    'Any existing stone or piece to incorporate',
-  ],
+  contactFields: [
+    { label: 'Preferred metal', example: 'e.g. 9ct, 14ct or 18ct gold, mixed metal' },
+    { label: 'Any existing stone to incorporate' },
+    { label: 'Desired timeline' },
+    { label: 'Budget range (if known)' },
+    { label: 'Ring size(s) (if known)', example: 'e.g. UK N, or US 7 and US 10' },
+  ] as ContactField[],
   responseTime: 'We aim to respond within 2–3 working days.',
   address: 'Cinque® Studio\nLondon, W2',
   bespokeIntro: [
@@ -146,10 +148,18 @@ export default async function StudioPage() {
   const contactIntro = studio?.contactIntro?.trim() || DEFAULTS.contactIntro;
   const email = studio?.email?.trim() || DEFAULTS.email;
   const commissionNote = studio?.commissionNote?.trim() || DEFAULTS.commissionNote;
-  const checklist =
-    studio?.commissionChecklist?.filter((l) => l?.trim()) ?? [];
-  const commissionChecklist =
-    checklist.length > 0 ? checklist : DEFAULTS.commissionChecklist;
+  // Admin list first; then the old plain-line list it replaced; then built-in.
+  const fromAdmin: ContactField[] = (studio?.contactFields ?? [])
+    .map((f) => ({ label: f.label?.trim() ?? '', example: f.example?.trim() || undefined }))
+    .filter((f) => f.label);
+  const fromOldList: ContactField[] = (studio?.commissionChecklist ?? [])
+    .map((l) => ({ label: l?.trim() ?? '' }))
+    .filter((f) => f.label);
+  const contactFields = fromAdmin.length
+    ? fromAdmin
+    : fromOldList.length
+      ? fromOldList
+      : DEFAULTS.contactFields;
   const responseTime = studio?.responseTime?.trim() || DEFAULTS.responseTime;
   const address = studio?.address?.trim() || DEFAULTS.address;
   const bespokeProcessLabel =
@@ -352,7 +362,7 @@ export default async function StudioPage() {
       <H2 className="mb-[10px] border-b border-oslo pb-[10px]">Contact</H2>
       <section id="contact" className="mb-[40px] grid grid-cols-1 gap-[30px] md:mb-[60px] md:grid-cols-3">
         <div className="md:col-span-2">
-          <ContactForm />
+          <ContactForm note={commissionNote} fields={contactFields} />
         </div>
         <div className="flex flex-col gap-[20px] text-graphite">
           <Lines text={contactIntro} className="text-graphite" />
@@ -362,14 +372,6 @@ export default async function StudioPage() {
           >
             {email}
           </a>
-          <div className="type-p1 text-graphite">
-            <Lines text={commissionNote} className="mb-[10px] text-graphite" />
-            {commissionChecklist.map((item, i) => (
-              <P1 key={i} className="text-graphite">
-                {item}
-              </P1>
-            ))}
-          </div>
           <Lines text={responseTime} className="text-graphite" />
           <Lines text={address} className="text-graphite" />
         </div>
