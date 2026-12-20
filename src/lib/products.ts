@@ -1,3 +1,4 @@
+import { availabilityGroupOf } from '@/lib/shop/availability';
 import { urlFor } from '@/lib/sanity/image';
 import {
   metalsByValue,
@@ -254,6 +255,7 @@ export function toCardData(product: Product): ProductCardData {
     inStock:
       product.status === 'active' && !!defaultVariant && variantIsAvailable(defaultVariant),
     materialGroup: productMaterialGroup(product),
+    availabilityGroup: availabilityGroupOf(defaultVariant),
     cardSize,
     ...(wide
       ? {

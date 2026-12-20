@@ -1,7 +1,6 @@
 import type { Metadata } from 'next';
 import JsonLd from '@/components/JsonLd';
 import ProductGrid from '@/components/ProductGrid';
-import RingSizeChart from '@/components/RingSizeChart';
 import ShopLayout from '@/components/ShopLayout';
 import { sanityFetch } from '@/lib/sanity/fetch';
 import { shopProductsQuery } from '@/lib/sanity/queries';
@@ -26,8 +25,8 @@ export const metadata: Metadata = {
  * /shop/<category>; this page always lists everything.
  */
 export default async function ShopPage() {
-  // Grouped by material (gold first), then category in sidebar order, A–Z —
-  // the order ProductGrid lays them out in, so the ItemList below matches.
+  // Material (gold first), then category, A–Z: the order ProductGrid keeps
+  // within each section, so the ItemList below roughly follows the page.
   const products = sortProductsForShop(
     await sanityFetch<Product[]>({
       label: 'shopProducts',
@@ -62,10 +61,6 @@ export default async function ShopPage() {
       )}
 
       <ProductGrid products={products} />
-
-      <div className="mt-[40px] md:mt-[60px]">
-        <RingSizeChart showAll />
-      </div>
     </ShopLayout>
   );
 }

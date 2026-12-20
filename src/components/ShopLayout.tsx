@@ -4,28 +4,28 @@ import { contentPadY, shellGrid } from '@/components/Container';
 import { H1, P2 } from '@/components/typography';
 import CategoryDisclosure from '@/components/CategoryDisclosure';
 import Announcements from '@/components/Announcements';
-import { MATERIAL_GROUPS } from '@/lib/shop/materials';
+import { AVAILABILITY_GROUPS } from '@/lib/shop/availability';
 
 /**
  * Shared Shop chrome (Figma): the SHOP heading + subtitle in the centre column
- * with a rule beneath it, and a matching rule above the MATERIAL sidebar
+ * with a rule beneath it, and a matching rule above the AVAILABILITY sidebar
  * in the left 0.25fr gutter. Catalog (Shop) and product page (PDP) both render
  * inside it; `children` go in the centre column. `filterable` shows the mobile
- * MATERIAL control (catalog only).
+ * AVAILABILITY control (catalog only).
  */
-// 'All' plus the material sections of the /shop grid (src/lib/shop/materials.ts),
+// 'All' plus the sections of the /shop grid (src/lib/shop/availability.ts),
 // linked as anchors on that one page rather than as routes of their own. The
 // category routes (/shop/rings, …) still exist for search — they are just no
 // longer listed here.
-const MATERIALS = [
+const SECTIONS = [
   { label: 'All', value: 'all', href: '/shop' },
-  ...MATERIAL_GROUPS.map((g) => ({ label: g.label, value: g.value, href: `/shop#${g.value}` })),
+  ...AVAILABILITY_GROUPS.map((g) => ({ label: g.label, value: g.value, href: `/shop#${g.value}` })),
 ] as const;
 
-function MaterialList({ active }: { active: string }) {
+function SectionList({ active }: { active: string }) {
   return (
     <ul className="flex flex-col gap-[10px]">
-      {MATERIALS.map((m) => {
+      {SECTIONS.map((m) => {
         const isActive = m.value === active;
         return (
           <li key={m.value}>
@@ -90,16 +90,16 @@ export default function ShopLayout({
           Contact us if you would like a bespoke commission
         </Link>
         {filterable && (
-          <CategoryDisclosure label="MATERIAL" className="md:hidden">
-            <MaterialList active={active} />
+          <CategoryDisclosure label="AVAILABILITY" className="md:hidden">
+            <SectionList active={active} />
           </CategoryDisclosure>
         )}
       </header>
 
-      {/* Material sidebar — left gutter (desktop), top-aligned with the grid */}
+      {/* Section sidebar — left gutter (desktop), top-aligned with the grid */}
       <aside className="hidden pt-[10px] md:col-start-1 md:row-start-2 md:block md:pr-4">
-        <P2 className="mb-[10px] text-oslo">MATERIAL</P2>
-        <MaterialList active={active} />
+        <P2 className="mb-[10px] text-oslo">AVAILABILITY</P2>
+        <SectionList active={active} />
       </aside>
 
       {/* Centre column content, under the announcement hanging off the rule */}
