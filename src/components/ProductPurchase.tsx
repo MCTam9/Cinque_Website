@@ -181,7 +181,11 @@ function OptionGroup({
             aria-checked={o.selected}
             onClick={o.onSelect}
             disabled={!o.available}
-            className={`type-p1 flex min-h-[40px] flex-1 items-center justify-center whitespace-nowrap bg-cararra px-[10px] transition-colors ${
+            // A column (materials) wraps a long name onto a second line rather
+            // than running out of the box; a row (sizes) stays on one line.
+            className={`type-p1 flex min-h-[40px] flex-1 items-center justify-center bg-cararra px-[10px] text-center transition-colors ${
+              column ? 'py-[8px]' : 'whitespace-nowrap'
+            } ${
               o.selected ? 'text-redcurrent' : 'text-graphite hover:text-redcurrent'
             } disabled:cursor-not-allowed disabled:text-oslo disabled:line-through`}
           >
