@@ -1,7 +1,6 @@
 import type { Metadata } from 'next';
 import JsonLd from '@/components/JsonLd';
 import ProductGrid from '@/components/ProductGrid';
-import RingSizeChart from '@/components/RingSizeChart';
 import ShopLayout from '@/components/ShopLayout';
 import { sanityFetch } from '@/lib/sanity/fetch';
 import { shopProductsQuery } from '@/lib/sanity/queries';
@@ -62,10 +61,6 @@ export default async function ShopPage() {
       )}
 
       <ProductGrid products={products} />
-
-      <div className="mt-[40px] md:mt-[60px]">
-        <RingSizeChart showAll />
-      </div>
     </ShopLayout>
   );
 }
