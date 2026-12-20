@@ -14,6 +14,7 @@ import { page } from './documents/page';
 import { homePage } from './documents/homePage';
 import { studioPage } from './documents/studioPage';
 import { siteSettings } from './documents/siteSettings';
+import { ringSizeGuide } from './documents/ringSizeGuide';
 import { stripeEvent } from './documents/stripeEvent';
 import { abandonedCheckout, cartReminder, reminderOptOut } from './documents/abandonedCheckout';
 import { bespokeOrder } from './documents/bespokeOrder';
@@ -34,6 +35,7 @@ export const schemaTypes: SchemaTypeDefinition[] = [
   homePage,
   studioPage,
   siteSettings,
+  ringSizeGuide,
   announcement,
   stripeEvent,
   bespokeOrder,

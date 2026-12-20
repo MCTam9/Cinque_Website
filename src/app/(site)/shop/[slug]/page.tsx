@@ -43,6 +43,8 @@ import ProductPurchase, {
 import ProductGallery from '@/components/ProductGallery';
 import Disclosure from '@/components/Disclosure';
 import RingSizeChart from '@/components/RingSizeChart';
+import RingSizeGuide from '@/components/RingSizeGuide';
+import { getRingSizeGuide } from '@/lib/sanity/ringSizeGuide';
 import { chartLargeSizes, largeSizesOf } from '@/lib/shop/ringSizes';
 import type { PortableTextBlock } from '@portabletext/types';
 import type { CollectionRef, ProductCategory, RingOccasion, SanityImageRef, Variant } from '@/types';
@@ -141,7 +143,11 @@ export default async function ProductPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const [product, shown] = await Promise.all([getProduct(slug), getSectionVisibility()]);
+  const [product, shown, ringGuide] = await Promise.all([
+    getProduct(slug),
+    getSectionVisibility(),
+    getRingSizeGuide(),
+  ]);
   if (!product) notFound();
   // Category routes (/shop/rings) are literal segments and win over this one,
   // so a product with such a slug is unreachable; 404 rather than half-render.
@@ -387,7 +393,7 @@ export default async function ProductPage({
         <div className="mt-[40px] md:mt-[60px]">
           <RingSizeChart
             largeSizes={chartLargeSizes(purchaseVariants.map((v) => v.largeSizes))}
-            guide
+            guide={<RingSizeGuide content={ringGuide} headingAs="h3" compact />}
           />
         </div>
       )}

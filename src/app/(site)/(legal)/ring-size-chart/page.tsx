@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import RingSizeChart from '@/components/RingSizeChart';
 import RingSizeGuide from '@/components/RingSizeGuide';
 import { H1, P1 } from '@/components/typography';
+import { getRingSizeGuide } from '@/lib/sanity/ringSizeGuide';
 
 export const metadata: Metadata = {
   title: 'Ring Size Chart',
@@ -11,7 +12,10 @@ export const metadata: Metadata = {
 };
 
 /** Footer page: the full chart (always open) plus how to measure. */
-export default function RingSizeChartPage() {
+export const revalidate = 60;
+
+export default async function RingSizeChartPage() {
+  const guide = await getRingSizeGuide();
   return (
     <>
       <H1>Ring Size Chart</H1>
@@ -21,7 +25,7 @@ export default function RingSizeChartPage() {
         equivalents and inner measurements.
       </P1>
 
-      <RingSizeGuide />
+      <RingSizeGuide content={guide} />
 
       <RingSizeChart showAll alwaysOpen />
     </>

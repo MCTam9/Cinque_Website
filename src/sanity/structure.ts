@@ -100,6 +100,12 @@ export const structure: StructureResolver = (S) =>
         .child(
           S.document().schemaType('studioPage').documentId('studioPage')
         ),
+      S.listItem()
+        .title('Ring Size Chart')
+        .id('ringSizeGuide')
+        .child(
+          S.document().schemaType('ringSizeGuide').documentId('ringSizeGuide')
+        ),
       S.documentTypeListItem('announcement').title('Announcements'),
       // A Drop is entered once here and used by both the Shop catalog
       // (Products link to it) and the Lookbook page.
