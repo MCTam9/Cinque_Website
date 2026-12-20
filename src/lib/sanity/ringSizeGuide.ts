@@ -5,13 +5,12 @@ import { sanityFetch } from '@/lib/sanity/fetch';
 export const RING_SIZE_GUIDE_ID = 'ringSizeGuide';
 
 export interface RingSizeGuideDoc {
-  howToMeasure?: unknown[] | null; // Portable Text
-  tips?: unknown[] | null; // Portable Text
+  guide?: unknown[] | null; // Portable Text: how to measure, tips, …
 }
 
-const ringSizeGuideQuery = groq`*[_id == "ringSizeGuide"][0]{ howToMeasure, tips }`;
+const ringSizeGuideQuery = groq`*[_id == "ringSizeGuide"][0]{ guide }`;
 
-/** The Admin's How to measure / Tips copy; null (built-in copy) if unset or unreachable. */
+/** The Admin's sizing guide copy; null (built-in copy) if the document can't be read. */
 export const getRingSizeGuide = cache(async (): Promise<RingSizeGuideDoc | null> =>
   sanityFetch<RingSizeGuideDoc | null>({
     label: 'ringSizeGuide',

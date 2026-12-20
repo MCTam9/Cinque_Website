@@ -12,13 +12,8 @@ import { urlFor } from '@/lib/sanity/image';
 import JsonLd from '@/components/JsonLd';
 import { absoluteUrl, INSTAGRAM_URL, SHIPPING } from '@/lib/seo';
 import type { SanityImageRef, StudioPageDoc } from '@/types';
-import {
-  bespokeSteps,
-  contactLine,
-  heading,
-  paragraph,
-  type CopyBlock,
-} from '@/lib/studio/bespokeCopy';
+import { bespokeSteps } from '@/lib/studio/bespokeCopy';
+import { contactLine, heading, paragraph, type CopyBlock } from '@/lib/richTextBlocks';
 
 export const revalidate = 60;
 
@@ -105,6 +100,7 @@ function defaultBespokeCopy(): CopyBlock[] {
     ]),
     contactLine(
       'closing',
+      '',
       ' to begin a bespoke commission. Further details regarding design, timeline, and quotation will follow.'
     ),
   ];

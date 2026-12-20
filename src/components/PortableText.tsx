@@ -37,7 +37,24 @@ export const components: PortableTextComponents = {
   },
 };
 
-export function PortableText({ value }: { value?: PortableTextBlock[] | null }) {
+/**
+ * `headingAs` renders the Admin's "Heading" style as another element (e.g. h2
+ * where the copy sits directly under the page's h1), keeping the outline right.
+ */
+export function PortableText({
+  value,
+  headingAs: Heading = 'h3',
+}: {
+  value?: PortableTextBlock[] | null;
+  headingAs?: 'h2' | 'h3';
+}) {
   if (!value) return null;
-  return <PortableTextBase value={value} components={components} />;
+  const merged: PortableTextComponents =
+    Heading === 'h3'
+      ? components
+      : {
+          ...components,
+          block: { h3: ({ children }) => <Heading className="type-h3">{children}</Heading> },
+        };
+  return <PortableTextBase value={value} components={merged} />;
 }

@@ -3,10 +3,9 @@ import { richTextBlock } from '../objects/richText';
 
 /**
  * Ring Size Chart — a singleton, edited in place from Website → Ring Size
- * Chart. The "How to measure" and "Tips" copy shown above the chart on
- * /ring-size-chart and inside the chart on every ring's product page. The
- * chart itself is generated from the size table in code. A section left empty
- * is hidden.
+ * Chart. The sizing guide (how to measure, tips) shown above the chart on
+ * /ring-size-chart and inside the chart on every ring's product page, as one
+ * rich-text box. The chart itself is generated from the size table in code.
  */
 const richText = richTextBlock();
 
@@ -16,21 +15,17 @@ export const ringSizeGuide = defineType({
   type: 'document',
   fields: [
     defineField({
-      name: 'howToMeasure',
-      title: 'How to measure',
+      name: 'guide',
+      title: 'Sizing guide',
       type: 'array',
-      of: [richText],
+      of: [richTextBlock({ headings: true })],
       description:
-        'Shown under the "How to measure" heading. Each paragraph is spaced automatically. Leave empty to hide this section, heading included.',
+        'All the text above the chart in one box, e.g. "How to measure" and "Tips". Set a line to "Heading" for a bold sub-heading. Leave empty to show the chart on its own.',
     }),
-    defineField({
-      name: 'tips',
-      title: 'Tips',
-      type: 'array',
-      of: [richText],
-      description:
-        'Shown under the "Tips" heading. Each paragraph is spaced automatically. Leave empty to hide this section, heading included.',
-    }),
+    // Superseded by guide, which holds both as one rich text. Kept hidden so
+    // existing data isn't flagged as unknown; nothing reads them.
+    defineField({ name: 'howToMeasure', type: 'array', of: [richText], hidden: true }),
+    defineField({ name: 'tips', type: 'array', of: [richText], hidden: true }),
   ],
   preview: { prepare: () => ({ title: 'Ring Size Chart' }) },
 });

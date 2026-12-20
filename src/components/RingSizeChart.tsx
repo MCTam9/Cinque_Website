@@ -66,7 +66,7 @@ export default function RingSizeChart({
       {open && (
         <div className={alwaysOpen ? 'overflow-x-auto' : 'mt-[10px] overflow-x-auto'}>
           {guide && (
-            <div className="mb-[30px] flex flex-col gap-[10px] text-graphite [&>h3:not(:first-child)]:mt-[10px]">
+            <div className="mb-[30px]">
               {guide}
             </div>
           )}
