@@ -48,7 +48,8 @@ export function slugOf(body: SanityWebhookBody): string | undefined {
 /** Refresh every route that renders this document type. */
 export function revalidateFor(type: string, slug?: string): string[] {
   // Announcements show on many pages, product pages included: refresh them all.
-  if (type === 'announcement') {
+  // Site Settings hide or show sections in the header on every page.
+  if (type === 'announcement' || type === 'siteSettings') {
     revalidatePath('/', 'layout');
     return ['/ (every page)'];
   }

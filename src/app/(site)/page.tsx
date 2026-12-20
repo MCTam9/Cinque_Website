@@ -10,7 +10,7 @@ import { urlFor } from '@/lib/sanity/image';
 import { organizationJsonLd, siteUrl } from '@/lib/seo';
 import HomeSectionMedia, { type MediaImage } from '@/components/HomeSectionMedia';
 import type { HomePageDoc, LookbookDrop, PressCard, SanityImageRef } from '@/types';
-import { PRESS_VISIBLE } from '@/lib/press';
+import { getSectionVisibility } from '@/lib/sanity/siteSettings';
 
 export const revalidate = 60;
 
@@ -32,15 +32,13 @@ const DEFAULT_DROPS = [
 // PRESS have no such field — their cards come from the drops and press entries
 // themselves, so the picture and the title can never drift apart. A section
 // with nothing uploaded shows its heading alone; no image is substituted in.
-const ALL_SECTIONS = [
+// LOOKBOOK and PRESS show only while switched on in Site Settings.
+const SECTIONS = [
   { href: '/shop', label: 'SHOP', imageKey: 'shopImages', priority: true },
-  { href: '/lookbook', label: 'LOOKBOOK', drops: true },
-  { href: '/press', label: 'PRESS' },
+  { href: '/lookbook', label: 'LOOKBOOK', drops: true, section: 'lookbook' },
+  { href: '/press', label: 'PRESS', section: 'press' },
   { href: '/studio', label: 'STUDIO', imageKey: 'studioImages' },
 ] as const;
-
-// PRESS only while it's public (lib/press.ts).
-const SECTIONS = ALL_SECTIONS.filter((s) => PRESS_VISIBLE || s.href !== '/press');
 
 type DropLink = { id: string; slug: string; label: string; cover?: SanityImageRef };
 
@@ -116,7 +114,7 @@ function pressCards(home: HomePageDoc | null, entries: PressCard[]): MediaImage[
 }
 
 export default async function HomePage() {
-  const [home, drops, press] = await Promise.all([
+  const [home, drops, press, shown] = await Promise.all([
     sanityFetch<HomePageDoc | null>({
       label: 'homePage',
       query: homePageQuery,
@@ -132,6 +130,7 @@ export default async function HomePage() {
       query: pressCardsQuery,
       fallback: [],
     }),
+    getSectionVisibility(),
   ]);
 
   const tagline = home?.tagline?.trim() || DEFAULT_TAGLINE;
@@ -194,7 +193,7 @@ export default async function HomePage() {
 
       {/* Sections */}
       <div className="flex flex-col gap-[40px] md:gap-[60px]">
-        {SECTIONS.map((s) => {
+        {SECTIONS.filter((s) => !('section' in s) || shown[s.section]).map((s) => {
           const cmsImages = (
             'imageKey' in s
               ? (home?.[s.imageKey as keyof HomePageDoc] as SanityImageRef[] | undefined)

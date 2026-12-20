@@ -83,6 +83,12 @@ export const structure: StructureResolver = (S) =>
       S.divider().title('Website'),
       // Pages that exist exactly once: singletons, edited in place.
       S.listItem()
+        .title('Site Settings')
+        .id('siteSettings')
+        .child(
+          S.document().schemaType('siteSettings').documentId('siteSettings')
+        ),
+      S.listItem()
         .title('Home Page')
         .id('homePage')
         .child(

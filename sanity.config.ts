@@ -49,6 +49,7 @@ export default defineConfig({
           ].includes(item.templateId) &&
           item.templateId !== 'homePage' &&
           item.templateId !== 'studioPage' &&
+          item.templateId !== 'siteSettings' &&
           // Bespoke entries: only from their own list (its + button), which
           // gives them a private id; not from the global create menu.
           !(item.templateId === 'bespokeOrder' && creationContext.type === 'global')

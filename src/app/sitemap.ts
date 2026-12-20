@@ -1,4 +1,4 @@
-import { PRESS_VISIBLE } from '@/lib/press';
+import { getSectionVisibility } from '@/lib/sanity/siteSettings';
 import type { MetadataRoute } from 'next';
 import { sanityClient } from '@/lib/sanity/client';
 import { siteUrl } from '@/lib/seo';
@@ -37,11 +37,12 @@ function entry(path: string, updatedAt?: string, priority?: number): MetadataRou
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [products, collections, press, pages] = await Promise.all([
+  const [products, collections, press, pages, shown] = await Promise.all([
     safeDocs(productSitemapQuery),
     safeDocs(collectionSitemapQuery),
     safeDocs(pressSitemapQuery),
     safeDocs(pageSitemapQuery),
+    getSectionVisibility(),
   ]);
 
   // `changeFrequency` is omitted throughout: Google ignores it, and a blanket
@@ -50,8 +51,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ['', 1],
     ['/shop', 0.9],
     ...CATEGORY_PATHS.map((p) => [p, 0.8] as [string, number]),
-    ['/lookbook', 0.7],
-    ...(PRESS_VISIBLE ? [['/press', 0.6] as [string, number]] : []),
+    ...(shown.lookbook ? [['/lookbook', 0.7] as [string, number]] : []),
+    ...(shown.press ? [['/press', 0.6] as [string, number]] : []),
     ['/studio', 0.7],
     ['/shipping', 0.3],
     ['/privacy', 0.2],
@@ -67,7 +68,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       .filter((d) => !isReservedShopSlug(d.slug))
       .map((d) => entry(`/shop/${d.slug}`, d.updatedAt, 0.8)),
     ...collections.map((d) => entry(`/collections/${d.slug}`, d.updatedAt, 0.6)),
-    ...(PRESS_VISIBLE ? press : []).map((d) => entry(`/press/${d.slug}`, d.updatedAt, 0.5)),
+    ...(shown.press ? press : []).map((d) => entry(`/press/${d.slug}`, d.updatedAt, 0.5)),
     // Previously missing entirely: CMS pages are in no navigation either, so
     // without this they were unreachable to crawlers.
     ...pages.map((d) => entry(`/pages/${d.slug}`, d.updatedAt, 0.5)),

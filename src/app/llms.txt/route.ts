@@ -14,7 +14,8 @@ import {
   EU_PAUSE_NOTICE,
 } from '@/lib/shop/shipping';
 import type { RingOccasion, Variant } from '@/types';
-import { PRESS_VISIBLE } from '@/lib/press';
+import { getSectionVisibility } from '@/lib/sanity/siteSettings';
+import type { SectionVisibility } from '@/lib/sections';
 
 /**
  * /llms.txt: a plain summary of the studio for AI assistants and answer
@@ -103,13 +104,13 @@ const BUYING = `## Buying
   personalised or altered pieces are not eligible unless faulty. Return postage
   is the customer's responsibility unless the item is faulty.`;
 
-const PAGES = `## Pages
+/** The Pages list, without any section hidden in Site Settings. */
+const pages = (shown: SectionVisibility) => `## Pages
 
 - ${absoluteUrl('/shop')}: the full catalogue
 - ${absoluteUrl('/shop/rings')}, ${absoluteUrl('/shop/earrings')},
   ${absoluteUrl('/shop/necklaces')}, ${absoluteUrl('/shop/objects')}: by category
-- ${absoluteUrl('/lookbook')}: drops and the studio archive
-${PRESS_VISIBLE ? `- ${absoluteUrl('/press')}: press, shows and installations\n` : ''}- ${absoluteUrl('/studio')}: about the studio, contact, and bespoke commissions
+${shown.lookbook ? `- ${absoluteUrl('/lookbook')}: drops and the studio archive\n` : ''}${shown.press ? `- ${absoluteUrl('/press')}: press, shows and installations\n` : ''}- ${absoluteUrl('/studio')}: about the studio, contact, and bespoke commissions
 - ${absoluteUrl('/shipping')}: shipping destinations, lead times and returns`;
 
 /** "- [Twist Band](…): Sterling Silver £150; in stock, sizes N, P" */
@@ -167,6 +168,6 @@ export async function GET() {
     console.error('[sanity] llms.txt product list failed, serving without it', err);
   }
 
-  const body = [INTRO, productSection, BUYING, PAGES].filter(Boolean).join('\n\n') + '\n';
+  const body = [INTRO, productSection, BUYING, pages(await getSectionVisibility())].filter(Boolean).join('\n\n') + '\n';
   return new Response(body, { headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
 }
