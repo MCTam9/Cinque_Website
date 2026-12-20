@@ -1,13 +1,16 @@
 import { defineArrayMember, defineField, defineType } from 'sanity';
 import { crop2x3, crop5x7, crop21x9 } from '../imageCrop';
+import { richTextBlock } from '../objects/richText';
 
 /**
  * The Studio page (/studio) — a singleton, like Home: only one exists, edited
  * in place, never created or deleted.
  *
- * Every field is optional. Left blank, the page falls back to the built-in copy
+ * Every field is optional. Left blank, most fall back to the built-in copy
  * and Figma imagery it shipped with, so /studio always renders in full — the
- * same degrade-gracefully rule the rest of the storefront follows.
+ * same degrade-gracefully rule the rest of the storefront follows. The contact
+ * sidebar (intro, email, response time, address) is the exception: left empty,
+ * a line is hidden.
  */
 export const studioPage = defineType({
   name: 'studioPage',
@@ -84,14 +87,14 @@ export const studioPage = defineType({
       type: 'text',
       rows: 2,
       group: 'contact',
-      description: 'The line above the email address, beside the contact form.',
+      description: 'The line above the email address, beside the contact form. Leave empty to hide it.',
     }),
     defineField({
       name: 'email',
       title: 'Contact email',
       type: 'string',
       group: 'contact',
-      description: 'Shown as a mailto link. This does not change where the form sends.',
+      description: 'Shown as a mailto link. This does not change where the form sends. Leave empty to hide it.',
     }),
     defineField({
       name: 'commissionNote',
@@ -148,7 +151,7 @@ export const studioPage = defineType({
       title: 'Response time',
       type: 'string',
       group: 'contact',
-      description: 'e.g. "We aim to respond within 2–3 working days."',
+      description: 'e.g. "We aim to respond within 2–3 working days." Leave empty to hide it.',
     }),
     defineField({
       name: 'address',
@@ -156,7 +159,7 @@ export const studioPage = defineType({
       type: 'text',
       rows: 3,
       group: 'contact',
-      description: 'Each line break shows as a new line.',
+      description: 'Each line break shows as a new line. Leave empty to hide it.',
     }),
 
     // ── Bespoke (below Contact) ──
@@ -199,10 +202,22 @@ export const studioPage = defineType({
       ],
     }),
     defineField({
+      name: 'bespokeCopy',
+      title: 'Bespoke copy',
+      type: 'array',
+      group: 'bespoke',
+      of: [richTextBlock({ headings: true })],
+      description:
+        'All the Bespoke text in one box: intro, process, closing line. Set a line to "Heading" for a bold sub-heading, e.g. "Bespoke Commission Process" or "01 Conversation"; numbered headings are also read by search engines as the commission steps. Leave empty to hide the text.',
+    }),
+    // Superseded by bespokeCopy, which holds all four as one rich text. Kept
+    // hidden so existing data isn't flagged as unknown; nothing reads them.
+    defineField({
       name: 'bespokeIntro',
       title: 'Bespoke intro',
       type: 'array',
       group: 'bespoke',
+      hidden: true,
       of: [defineArrayMember({ type: 'block' })],
       description: 'The opening paragraphs, above the commission process steps.',
     }),
@@ -211,6 +226,7 @@ export const studioPage = defineType({
       title: 'Process heading',
       type: 'string',
       group: 'bespoke',
+      hidden: true,
       description: 'e.g. "Bespoke Commission Process".',
     }),
     defineField({
@@ -218,6 +234,7 @@ export const studioPage = defineType({
       title: 'Commission process steps',
       type: 'array',
       group: 'bespoke',
+      hidden: true,
       of: [
         defineArrayMember({
           type: 'object',
@@ -258,6 +275,7 @@ export const studioPage = defineType({
       title: 'Closing line',
       type: 'array',
       group: 'bespoke',
+      hidden: true,
       of: [defineArrayMember({ type: 'block' })],
       description:
         'The final call to action below the process steps, e.g. "Contact us to begin a bespoke commission…".',
