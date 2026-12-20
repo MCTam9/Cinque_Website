@@ -20,7 +20,7 @@ export const RETURNS_MADE_TO_ORDER_PARTS = [
 export const RETURNS_MADE_TO_ORDER = RETURNS_MADE_TO_ORDER_PARTS.join('');
 
 export const EXCHANGES =
-  'Would you like a different size or piece instead? We’re happy to exchange in-stock pieces within the same 14 days. You cover the return (see below) and we’ll send your new piece at no extra delivery cost. If it costs more or less, we’ll charge or refund the difference; nothing else is deducted. If you’re outside the UK, your customs authority may charge import duty again on the replacement — this is set by them, not us.';
+  'Would you like a different size or piece instead? We’re happy to exchange in-stock pieces within the same 14 days. You cover the return (see below) and we’ll send your new piece at no extra delivery cost. If it costs more or less, we’ll charge or refund the difference; nothing else is deducted. If you’re outside the UK, your customs authority may charge import duty again on the replacement.';
 
 export const RETURNS_INTERNATIONAL = `Sending jewellery across borders means customs paperwork, and if it isn’t filled in just right, the parcel can be held or charged import fees. To save you the hassle, we’ll email you a prepaid, insured UPS return label with the paperwork done. Its cost is deducted from your refund: it’s around ${RETURN_LABEL_ESTIMATE} for our silver pieces, and we’ll confirm the exact amount before we send it.`;
 
