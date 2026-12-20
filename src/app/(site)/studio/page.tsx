@@ -1,4 +1,3 @@
-import { Fragment } from 'react';
 import Announcements from '@/components/Announcements';
 import type { Metadata } from 'next';
 import Image from 'next/image';
@@ -13,7 +12,7 @@ import JsonLd from '@/components/JsonLd';
 import { absoluteUrl, INSTAGRAM_URL, SHIPPING } from '@/lib/seo';
 import type { SanityImageRef, StudioPageDoc } from '@/types';
 import { bespokeSteps } from '@/lib/studio/bespokeCopy';
-import { contactLine, heading, paragraph, type CopyBlock } from '@/lib/richTextBlocks';
+import { contactLine, heading, linkLine, paragraph, type CopyBlock } from '@/lib/richTextBlocks';
 
 export const revalidate = 60;
 
@@ -106,6 +105,38 @@ function defaultBespokeCopy(): CopyBlock[] {
   ];
 }
 
+/** The built-in contact details, as the blocks the Admin field holds. */
+function defaultContactDetails(): CopyBlock[] {
+  return [
+    paragraph('intro', DEFAULTS.contactIntro),
+    linkLine('email', DEFAULTS.email, `mailto:${DEFAULTS.email}`),
+    paragraph('response', DEFAULTS.responseTime),
+    paragraph('address', DEFAULTS.address),
+  ];
+}
+
+/**
+ * For the structured data: the first mailto: link's address, and the text
+ * after the last comma of the last line ("London, W2" → "W2"), the outward
+ * postcode. Loose on purpose: there is no full street address to claim.
+ */
+function contactFacts(blocks: unknown[]): { email?: string; region?: string } {
+  type Block = { markDefs?: { href?: string }[]; children?: { text?: string }[] };
+  const list = blocks as Block[];
+  const mailto = list
+    .flatMap((b) => b.markDefs ?? [])
+    .map((d) => d.href ?? '')
+    .find((h) => h.startsWith('mailto:'));
+  const lastLine = list
+    .map((b) => (b.children ?? []).map((c) => c.text ?? '').join(''))
+    .filter((t) => t.trim())
+    .at(-1)
+    ?.split('\n')
+    .at(-1);
+  const region = lastLine?.includes(',') ? lastLine.split(',').pop()?.trim() : undefined;
+  return { email: mailto?.slice('mailto:'.length) || undefined, region: region || undefined };
+}
+
 function getStudioPage() {
   return sanityFetch<StudioPageDoc | null>({
     label: 'studioPage',
@@ -129,20 +160,6 @@ function cropped(img: SanityImageRef | undefined, w: number, h: number) {
   return urlFor(img as never).width(w).height(h).fit('crop').url();
 }
 
-/** Renders text with its line breaks intact, as typed in the Studio. */
-function Lines({ text, className = '' }: { text: string; className?: string }) {
-  return (
-    <P1 className={className}>
-      {text.split('\n').map((line, i, all) => (
-        <Fragment key={i}>
-          {line}
-          {i < all.length - 1 && <br />}
-        </Fragment>
-      ))}
-    </P1>
-  );
-}
-
 
 export default async function StudioPage() {
   const studio = await getStudioPage();
@@ -151,12 +168,10 @@ export default async function StudioPage() {
   const instagram = studio?.instagramUrl?.trim() || INSTAGRAM;
   const portrait = cropped(studio?.portrait, 500, 700);
   const band = cropped(studio?.bandImage, 2100, 900);
-  // The contact sidebar: whatever the Admin holds, and a field left empty
-  // stays empty. Built-in copy only when the Studio Page can't be read at all.
-  const sidebar = (value: string | undefined, fallback: string) =>
-    studio ? (value?.trim() ?? '') : fallback;
-  const contactIntro = sidebar(studio?.contactIntro, DEFAULTS.contactIntro);
-  const email = sidebar(studio?.email, DEFAULTS.email);
+  // Beside the contact form: one rich-text box in the Admin, empty there stays
+  // empty. Built-in copy only when the Studio Page can't be read at all.
+  const contactDetails = studio ? (studio.contactDetails ?? []) : defaultContactDetails();
+  const { email, region } = contactFacts(contactDetails);
   const commissionNote = studio?.commissionNote?.trim() || DEFAULTS.commissionNote;
   // Admin list first; then the old plain-line list it replaced; then built-in.
   const fromAdmin: ContactField[] = (studio?.contactFields ?? [])
@@ -170,8 +185,6 @@ export default async function StudioPage() {
     : fromOldList.length
       ? fromOldList
       : DEFAULTS.contactFields;
-  const responseTime = sidebar(studio?.responseTime, DEFAULTS.responseTime);
-  const address = sidebar(studio?.address, DEFAULTS.address);
   // One rich-text field in the Admin; empty there stays empty. The built-in
   // copy stands in only when the Studio Page can't be read at all.
   const bespokeCopy = studio ? (studio.bespokeCopy ?? []) : defaultBespokeCopy();
@@ -185,11 +198,6 @@ export default async function StudioPage() {
       alt: img.alt || 'Cinque bespoke commission',
     }));
 
-  // The address is free text ("Cinque® Studio\nLondon, W2"); the last line is
-  // the locality + outward postcode. Marked up loosely rather than invented —
-  // there is no full street address to claim.
-  const addressLines = address.split('\n').map((l) => l.trim()).filter(Boolean);
-
   return (
     <Container className={contentPadY}>
       <JsonLd
@@ -200,7 +208,7 @@ export default async function StudioPage() {
           name: 'Cinque® Studio',
           url: absoluteUrl('/studio'),
           parentOrganization: { '@id': absoluteUrl('/#organization') },
-          email: email || undefined,
+          email,
           image: portrait ?? undefined,
           description: studio?.seoDescription?.trim() || DEFAULTS.seoDescription,
           founder: { '@type': 'Person', name: 'Cindy Liu' },
@@ -208,9 +216,7 @@ export default async function StudioPage() {
             '@type': 'PostalAddress',
             addressLocality: 'London',
             addressCountry: 'GB',
-            ...(addressLines.at(-1)?.includes(',')
-              ? { addressRegion: addressLines.at(-1)!.split(',').pop()!.trim() }
-              : {}),
+            ...(region ? { addressRegion: region } : {}),
           },
           areaServed: SHIPPING.countries.map((c) => ({
             '@type': 'Country',
@@ -357,17 +363,11 @@ export default async function StudioPage() {
           />
         </div>
         <div className="flex flex-col gap-[20px] text-graphite">
-          {contactIntro && <Lines text={contactIntro} className="text-graphite" />}
-          {email && (
-            <a
-              href={`mailto:${email}`}
-              className="type-p1 w-fit text-graphite underline underline-offset-4 hover:text-redcurrent"
-            >
-              {email}
-            </a>
+          {contactDetails.length > 0 && (
+            <div className="type-p1 flex flex-col gap-[20px] text-graphite [&>:is(h3)]:font-bold">
+              <PortableText value={contactDetails as never} />
+            </div>
           )}
-          {responseTime && <Lines text={responseTime} className="text-graphite" />}
-          {address && <Lines text={address} className="text-graphite" />}
         </div>
       </section>
 

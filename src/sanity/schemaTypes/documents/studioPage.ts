@@ -82,11 +82,23 @@ export const studioPage = defineType({
       ],
     }),
     defineField({
+      name: 'contactDetails',
+      title: 'Contact details',
+      type: 'array',
+      group: 'contact',
+      of: [richTextBlock({ headings: true })],
+      description:
+        'Everything beside the contact form in one box: intro, email, response time, address. To link an email address, select it, add a Link and enter "mailto:" followed by the address. Shift+Enter starts a new line within a paragraph. Leave empty to hide it.',
+    }),
+    // Superseded by contactDetails, which holds the next four as one rich text.
+    // Kept hidden so existing data isn't flagged as unknown; nothing reads them.
+    defineField({
       name: 'contactIntro',
       title: 'Contact intro',
       type: 'text',
       rows: 2,
       group: 'contact',
+      hidden: true,
       description: 'The line above the email address, beside the contact form. Leave empty to hide it.',
     }),
     defineField({
@@ -94,6 +106,7 @@ export const studioPage = defineType({
       title: 'Contact email',
       type: 'string',
       group: 'contact',
+      hidden: true,
       description: 'Shown as a mailto link. This does not change where the form sends. Leave empty to hide it.',
     }),
     defineField({
@@ -151,6 +164,7 @@ export const studioPage = defineType({
       title: 'Response time',
       type: 'string',
       group: 'contact',
+      hidden: true,
       description: 'e.g. "We aim to respond within 2–3 working days." Leave empty to hide it.',
     }),
     defineField({
@@ -168,6 +182,7 @@ export const studioPage = defineType({
       type: 'text',
       rows: 3,
       group: 'contact',
+      hidden: true,
       description: 'Each line break shows as a new line. Leave empty to hide it.',
     }),
 
