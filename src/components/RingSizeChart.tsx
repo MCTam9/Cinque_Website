@@ -9,6 +9,7 @@ import {
   type LargeSizes,
 } from '@/lib/shop/ringSizes';
 import { formatPence } from '@/lib/shop/shipping';
+import RingSizeGuide from '@/components/RingSizeGuide';
 
 /** Anchor the PDP's "Ring size chart" link (made-to-order size field) jumps to. */
 export const RING_SIZE_CHART_ID = 'ring-size-chart';
@@ -19,15 +20,18 @@ export const RING_SIZE_CHART_ID = 'ring-size-chart';
  * has them. `showAll` (shop and rings pages): every size G–Z, with a note that
  * the larger ones are on selected gold rings, priced on the product page.
  * `alwaysOpen` (the /ring-size-chart page): no toggle, the table is the page.
+ * `guide` (product pages): how to measure and tips above the table.
  */
 export default function RingSizeChart({
   largeSizes,
   showAll = false,
   alwaysOpen = false,
+  guide = false,
 }: {
   largeSizes?: LargeSizes | null;
   showAll?: boolean;
   alwaysOpen?: boolean;
+  guide?: boolean;
 }) {
   const rows = showAll ? RING_SIZE_ROWS : RING_SIZE_ROWS.slice(0, ringRowCount(largeSizes));
   const firstLarge = rows.find((_, i) => isLargeRow(i))?.uk;
@@ -61,6 +65,11 @@ export default function RingSizeChart({
 
       {open && (
         <div className={alwaysOpen ? 'overflow-x-auto' : 'mt-[10px] overflow-x-auto'}>
+          {guide && (
+            <div className="mb-[30px] flex flex-col gap-[10px] text-graphite [&>h3:not(:first-child)]:mt-[10px]">
+              <RingSizeGuide headingAs="h3" />
+            </div>
+          )}
           <table className="type-p1 text-left">
             <thead className="text-oslo">
               <tr>
