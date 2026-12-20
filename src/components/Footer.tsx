@@ -3,11 +3,11 @@ import Link from 'next/link';
 const LINKS: { label: string; href: string; external?: boolean }[] = [
   { label: 'Contact', href: '/studio#contact' },
   { label: 'Instagram', href: 'https://www.instagram.com/cinque.made', external: true },
+  // The Accessibility Statement (/accessibility) stays live, just unlinked here.
+  { label: 'Ring Size Chart', href: '/ring-size-chart' },
   { label: 'Shipping & Returns', href: '/shipping' },
   { label: 'Privacy Policy', href: '/privacy' },
   { label: 'Terms & Conditions', href: '/terms' },
-  // The Accessibility Statement (/accessibility) stays live, just unlinked here.
-  { label: 'Ring Size Chart', href: '/ring-size-chart' },
 ];
 
 /**
