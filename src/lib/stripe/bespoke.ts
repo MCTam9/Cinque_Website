@@ -4,6 +4,7 @@ import { serverEnv } from '@/lib/serverEnv';
 import { sanityWriteClient } from '@/lib/sanity/writeClient';
 import { urlFor } from '@/lib/sanity/image';
 import {
+  HOME_COUNTRY,
   INTERNATIONAL_DUTIES_NOTE,
   SHIPPING_RATES,
   SHIP_COUNTRY_CODES,
@@ -13,6 +14,7 @@ import {
   type ShipCountry,
 } from '@/lib/shop/shipping';
 import { ANY_COUNTRY, BESPOKE_ID_PREFIX } from '@/lib/shop/bespoke';
+import { absoluteUrl } from '@/lib/seo';
 
 /**
  * ─────────────────────────────────────────────────────────────
@@ -145,8 +147,8 @@ export async function syncBespokeOrder(id: string): Promise<string> {
   const rates: { label: string; amount: number }[] = !anyCountry
     ? [shippingQuote(country)].map((q) => ({ label: q.label, amount: q.amountPence }))
     : [
-        { label: 'UK tracked delivery (UK addresses)', amount: SHIPPING_RATES.domesticPence },
-        { label: 'International tracked delivery', amount: SHIPPING_RATES.internationalPence },
+        { label: shippingQuote(HOME_COUNTRY).label, amount: SHIPPING_RATES.domesticPence },
+        { label: shippingQuote('US').label, amount: SHIPPING_RATES.internationalPence },
       ];
   const shippingRates = await Promise.all(
     (noShipping ? [] : rates).map((r) =>
@@ -176,7 +178,13 @@ export async function syncBespokeOrder(id: string): Promise<string> {
         }),
     // One payment, then the link switches itself off.
     restrictions: { completed_sessions: { limit: 1 } },
-    ...(duties ? { custom_text: { shipping_address: { message: duties.slice(0, 1200) } } } : {}),
+    custom_text: {
+      ...(duties ? { shipping_address: { message: duties.slice(0, 1200) } } : {}),
+      // Pre-contract notice that a made-to-specification piece isn't returnable.
+      submit: {
+        message: `Made to your specification, so it can’t be returned or exchanged unless faulty. [Shipping & Returns](${absoluteUrl('/shipping')})`,
+      },
+    },
     ...(doc.invoicePdf ? { invoice_creation: { enabled: true } } : {}),
     after_completion: {
       type: 'hosted_confirmation',

@@ -83,6 +83,13 @@ export const SHIPPING_RATES = {
 } as const;
 
 /**
+ * What our prepaid, insured UPS return label usually costs for a silver piece
+ * sent back from outside the UK. Deducted from the refund, so it's quoted on
+ * /shipping before anyone buys; we confirm the exact amount per return.
+ */
+export const RETURN_LABEL_ESTIMATE = '£27';
+
+/**
  * In-stock pieces are dispatched within this many working days of payment.
  * The /shipping page, the PDP and the cart quote it, and the Admin's Orders
  * table counts down to it.
@@ -90,8 +97,34 @@ export const SHIPPING_RATES = {
 export const IN_STOCK_DISPATCH_DAYS = 5;
 export const IN_STOCK_LEAD_TIME = `3–${IN_STOCK_DISPATCH_DAYS} working days`;
 
+/**
+ * How long tracked, insured delivery usually takes once a parcel is
+ * dispatched (on top of the lead time). Quoted on the PDP, cart, checkout's
+ * shipping option, /shipping and the Merchant structured data.
+ */
+export const TRANSIT_DAYS = {
+  domestic: { min: 1, max: 3 },
+  international: { min: 5, max: 7 },
+} as const;
+export const UK_TRANSIT = `${TRANSIT_DAYS.domestic.min}–${TRANSIT_DAYS.domestic.max} working days`;
+export const INTERNATIONAL_TRANSIT = `${TRANSIT_DAYS.international.min}–${TRANSIT_DAYS.international.max} working days`;
+
+/**
+ * Customer-facing wording, used the same way everywhere: a piece "ships in"
+ * its lead time (leaves the studio), then delivery takes an *estimated*
+ * transit time "after it ships": "Estimated 1–3 working days after it ships".
+ */
+export const deliveryEstimate = (transit: string) => `Estimated ${transit} after it ships`;
+
+/** A cart mixing ready and made-to-order (or backordered) pieces ships as one parcel. */
+export const SHIPS_TOGETHER_NOTE =
+  'Your order is sent together in one parcel once every piece is ready.';
+
 /** The PDP and cart line for an in-stock piece, alongside MADE_TO_ORDER_LINE. */
 export const IN_STOCK_LINE = `In stock, ships in ${IN_STOCK_LEAD_TIME}`;
+
+/** The cart line for an in-stock piece that waits for a made-to-order one. */
+export const IN_STOCK_TOGETHER_LINE = 'In stock, ships with the rest of your order';
 
 /** The PDP line for a stocked size, with the count when it's running low: "1 left in stock, ships in …". */
 export function inStockLine(left?: number): string {
@@ -230,8 +263,14 @@ export interface ShippingQuote {
 export function shippingQuote(country: ShipCountry): ShippingQuote {
   const domestic = country === HOME_COUNTRY;
   return domestic
-    ? { amountPence: SHIPPING_RATES.domesticPence, label: 'UK tracked delivery' }
-    : { amountPence: SHIPPING_RATES.internationalPence, label: 'International tracked delivery' };
+    ? {
+        amountPence: SHIPPING_RATES.domesticPence,
+        label: `UK tracked & insured, estimated ${UK_TRANSIT} after it ships`,
+      }
+    : {
+        amountPence: SHIPPING_RATES.internationalPence,
+        label: `International tracked & insured (UPS), estimated ${INTERNATIONAL_TRANSIT} after it ships`,
+      };
 }
 
 /** "£4.99", "£300" — whole pounds drop the pence. */

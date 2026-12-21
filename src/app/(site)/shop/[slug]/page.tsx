@@ -32,9 +32,13 @@ import { backorderLine, isBackorder, madeToOrderLine } from '@/lib/shop/madeToOr
 import {
   EU_PAUSE_NOTICE,
   INTERNATIONAL_DUTIES_NOTE,
+  INTERNATIONAL_TRANSIT,
+  deliveryEstimate,
   SHIPPING_RATES,
+  UK_TRANSIT,
   formatPence,
 } from '@/lib/shop/shipping';
+import { RETURNS_SHORT_IN_STOCK, RETURNS_SHORT_MADE_TO_ORDER } from '@/lib/returns';
 import ProductPurchase, {
   SpecList,
   type PurchaseVariant,
@@ -195,6 +199,9 @@ export default async function ProductPage({
       ? `${String(product.collection.dropNumber).padStart(2, '0')}/${product.collection.title}`
       : product.collection.title);
   const material = materialsSummary(product.variants);
+  // Which returns terms to summarise in the Shipping & Returns panel.
+  const hasMadeToOrder = (product.variants ?? []).some((v) => v.madeToOrder);
+  const hasInStock = (product.variants ?? []).some((v) => !v.madeToOrder);
   // The spec rows; Material and Size follow them as the purchase panel's choices.
   const specs: Spec[] = [
     ...(drop
@@ -289,6 +296,7 @@ export default async function ProductPage({
                     returnFees: RETURN_POLICY.returnFeesCustomerResponsibility
                       ? 'https://schema.org/ReturnShippingFees'
                       : 'https://schema.org/FreeReturn',
+                    restockingFee: RETURN_POLICY.restockingFeePercent,
                   },
               shippingDetails: shippingDetailsJsonLd(),
             })),
@@ -358,21 +366,32 @@ export default async function ProductPage({
           <div className="flex flex-col gap-[10px]">
             <Disclosure title="Shipping & Returns">
               {/* One rate per row, laid out like the cart's shipping summary. */}
-              <dl className="flex flex-col gap-0.5">
+              <P1 className="font-bold">Shipping</P1>
+              <dl className="flex flex-col gap-[8px]">
                 {[
-                  ['UK', formatPence(SHIPPING_RATES.domesticPence)],
-                  ['International', formatPence(SHIPPING_RATES.internationalPence)],
-                ].map(([label, value]) => (
-                  <div key={label} className="flex justify-between">
-                    <dt className="text-oslo">{label}</dt>
+                  ['UK', UK_TRANSIT, formatPence(SHIPPING_RATES.domesticPence)],
+                  [
+                    'International',
+                    INTERNATIONAL_TRANSIT,
+                    formatPence(SHIPPING_RATES.internationalPence),
+                  ],
+                ].map(([label, transit, value]) => (
+                  <div key={label} className="flex justify-between gap-[10px]">
+                    <dt className="text-graphite">
+                      {label}
+                      <span className="type-p2 block text-oslo">{deliveryEstimate(transit)}</span>
+                    </dt>
                     <dd>{value}</dd>
                   </div>
                 ))}
               </dl>
               <P1>{INTERNATIONAL_DUTIES_NOTE}</P1>
               <P1 className="text-oslo">{EU_PAUSE_NOTICE}</P1>
+              <P1 className="mt-[10px] font-bold">Returns</P1>
+              {hasInStock && <P1>{RETURNS_SHORT_IN_STOCK}</P1>}
+              {hasMadeToOrder && <P1>{RETURNS_SHORT_MADE_TO_ORDER}</P1>}
               <Link
-                href="/shipping#duties"
+                href="/shipping#returns"
                 className="w-fit underline underline-offset-4 hover:text-redcurrent"
               >
                 Full shipping &amp; returns policy

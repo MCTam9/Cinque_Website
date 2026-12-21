@@ -7,6 +7,9 @@ import { variantForCheckoutQuery } from '@/lib/sanity/queries';
 import { publicEnv } from '@/lib/env';
 import { rateLimit, clientIp } from '@/lib/rateLimit';
 import {
+  IN_STOCK_LINE,
+  IN_STOCK_TOGETHER_LINE,
+  SHIPS_TOGETHER_NOTE,
   SHIP_COUNTRY_CODES,
   countryInSentence,
   importChargesNotice,
@@ -27,6 +30,7 @@ import {
 import { CHECKOUT_EXPIRES_MINUTES } from '@/lib/shop/checkoutEmail';
 import { largeSizesOf, ringSizeCharge } from '@/lib/shop/ringSizes';
 import type { FulfillmentLine } from '@/types';
+import { RETURNS_SHORT_IN_STOCK, RETURNS_SHORT_MADE_TO_ORDER } from '@/lib/returns';
 
 // Stripe signature/crypto & SDK require the Node.js runtime (not Edge).
 export const runtime = 'nodejs';
@@ -99,6 +103,46 @@ type VariantResult = {
 const RATE_WINDOW_MS = 60_000;
 const RATE_MAX = 10;
 
+const SUBMIT_MAX = 1200;
+
+/**
+ * Said above the Pay button: when each piece ships, whether the order waits
+ * to go as one parcel, then the returns terms that apply, with a link. Each
+ * part is its own short paragraph with a bold label, so it reads as a list
+ * rather than one block; long item lists are cut first, never the returns.
+ */
+function submitMessage(
+  leadTimeItems: Map<string, string[]>,
+  readyItems: string[],
+  hasReturnable: boolean,
+  hasMadeToOrder: boolean
+): string {
+  const returns = `**Returns:** ${[
+    hasReturnable ? RETURNS_SHORT_IN_STOCK : '',
+    hasMadeToOrder ? RETURNS_SHORT_MADE_TO_ORDER : '',
+    `[Shipping & Returns](${publicEnv.NEXT_PUBLIC_SITE_URL}/shipping)`,
+  ]
+    .filter(Boolean)
+    .join(' ')}`;
+  const together =
+    leadTimeItems.size && readyItems.length ? `**Ships together:** ${SHIPS_TOGETHER_NOTE}` : '';
+  const leadTimes = [
+    ...(readyItems.length
+      ? [`**${together ? IN_STOCK_TOGETHER_LINE : IN_STOCK_LINE}:** ${readyItems.join(', ')}`]
+      : []),
+    ...[...leadTimeItems].map(([leadTime, items]) =>
+      leadTime === MADE_TO_ORDER_LINE
+        ? `**Made to order, ships in ${MADE_TO_ORDER_LEAD_TIME}:** ${items.join(', ')}`
+        : `**${leadTime.replace(/[.\s]+$/, '')}:** ${items.join(', ')}`
+    ),
+  ].join('\n\n');
+  const tail = [together, returns].filter(Boolean).join('\n\n');
+  if (!leadTimes) return tail;
+  const room = SUBMIT_MAX - tail.length - 2;
+  const head = leadTimes.length > room ? `${leadTimes.slice(0, room - 1)}…` : leadTimes;
+  return `${head}\n\n${tail}`;
+}
+
 export async function POST(req: Request) {
   if (rateLimit(`checkout:${clientIp(req)}`, { windowMs: RATE_WINDOW_MS, max: RATE_MAX })) {
     return NextResponse.json(
@@ -124,6 +168,11 @@ export async function POST(req: Request) {
   // "Twist Band (size N½)" for each made-to-order or backordered line, grouped
   // by the lead-time line it was quoted, shown in Stripe's form.
   const leadTimeItems = new Map<string, string[]>();
+  // Pieces ready to ship, and which returns terms apply, said above the Pay
+  // button with the lead times.
+  const readyItems: string[] = [];
+  let hasReturnable = false;
+  let hasMadeToOrder = false;
   // Notes ride in their own metadata keys (`n<line index>`), not in `cart`,
   // so a long note can never push the fulfillment map over Stripe's limit.
   const notesMeta: Record<string, string> = {};
@@ -245,6 +294,8 @@ export async function POST(req: Request) {
       ...(largeSizeGBP ? { x: largeSizeGBP } : {}),
       ...(backorder ? { b: 1 as const } : {}),
     });
+    if (customSize) hasMadeToOrder = true;
+    else hasReturnable = true;
     const leadTime = customSize
       ? madeToOrderLine(result.madeToOrderMessage)
       : backorder
@@ -255,6 +306,8 @@ export async function POST(req: Request) {
         ? `${result.title} (size ${customSize}${engraving ? `, engraving “${engraving}”` : ''})`
         : result.title;
       leadTimeItems.set(leadTime, [...(leadTimeItems.get(leadTime) ?? []), item]);
+    } else {
+      readyItems.push(result.title);
     }
   }
 
@@ -326,22 +379,10 @@ export async function POST(req: Request) {
       // Stripe caps each message at 1200 chars.
       custom_text: {
         shipping_address: { message: addressNotice.slice(0, 1200) },
-        // Said once more right above the Pay button, so the lead time is
-        // agreed to, not just seen on the product page.
-        ...(leadTimeItems.size
-          ? {
-              submit: {
-                message: [...leadTimeItems]
-                  .map(([leadTime, items]) =>
-                    leadTime === MADE_TO_ORDER_LINE
-                      ? `Made to order, ships in ${MADE_TO_ORDER_LEAD_TIME}: ${items.join(', ')}`
-                      : `${leadTime.replace(/[.\s]+$/, '')}: ${items.join(', ')}`
-                  )
-                  .join('. ')
-                  .slice(0, 1200),
-              },
-            }
-          : {}),
+        // Said once more right above the Pay button, so the lead time and the
+        // returns terms are agreed to, not just seen on the product page.
+        // Returns go last and are kept whole; long lead-time lists are cut.
+        submit: { message: submitMessage(leadTimeItems, readyItems, hasReturnable, hasMadeToOrder) },
       },
       metadata: {
         cart: cartMeta,

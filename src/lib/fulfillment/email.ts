@@ -10,6 +10,8 @@ import {
   priceRows,
 } from '@/lib/shop/madeToOrder';
 import { carrierLabel, trackingUrl } from '@/lib/fulfillment/tracking';
+import { absoluteUrl } from '@/lib/seo';
+import { RETURNS_SHORT_IN_STOCK, RETURNS_SHORT_MADE_TO_ORDER } from '@/lib/returns';
 
 /** The sku the Stripe webhook gives a line paid through a bespoke payment link. */
 const BESPOKE_SKU = 'Bespoke';
@@ -273,6 +275,24 @@ function importNoticeHtml(notice: string | null | undefined): string {
   return notice ? `<p style="margin:20px 0 0 0;">${escapeHtml(notice)}</p>` : '';
 }
 
+/**
+ * The returns terms that apply to this order, on a durable medium: in-stock
+ * and/or made-to-order wording, with a link to the full policy.
+ */
+function returnsHtml(lines: OrderConfirmationInput['lines']): string {
+  const madeForYou = (l: OrderConfirmationInput['lines'][number]) =>
+    Boolean(l.madeToOrder) || l.sku === 'Bespoke';
+  const parts = [
+    lines.some((l) => !madeForYou(l)) ? RETURNS_SHORT_IN_STOCK : '',
+    lines.some(madeForYou) ? RETURNS_SHORT_MADE_TO_ORDER : '',
+  ].filter(Boolean);
+  if (!parts.length) return '';
+  const href = absoluteUrl('/shipping');
+  return `<p style="margin:20px 0 0 0;color:${BRAND.oslo};font-size:12px;line-height:18px;">${parts
+    .map(escapeHtml)
+    .join(' ')} Full details: <a href="${href}" style="color:inherit;">Shipping &amp; Returns</a>.</p>`;
+}
+
 /** Each line's rows: the piece and its details, any breakdown, the line total. */
 function lineRows(lines: OrderConfirmationInput['lines'], currency: string): string {
   const small = `font-size:12px;line-height:18px;`;
@@ -380,6 +400,7 @@ export async function sendOrderConfirmation(
      <p style="margin:0 0 20px 0;color:${BRAND.oslo};font-size:12px;letter-spacing:1px;text-transform:uppercase;">${escapeHtml(input.orderNumber)}</p>
      ${orderTable(input.lines, input.shippingGBP, input.totalGBP, input.currency)}
      ${importNoticeHtml(input.importNotice)}
+     ${returnsHtml(input.lines)}
      <p style="margin:28px 0 0 0;color:${BRAND.oslo};">We&rsquo;ll email you again when your order ships.</p>`
   );
   return send({ to: input.to, subject: `Your Cinque order ${input.orderNumber}`, html });

@@ -3,7 +3,7 @@ import type { ProductCategory, RingOccasion, Variant } from '@/types';
 import { materialLabel, formatLabel } from '@/lib/products';
 import { categoryBy } from '@/lib/shop/categories';
 import { stoneLabel } from '@/lib/shop/materials';
-import { HOME_COUNTRY, SHIP_COUNTRY_CODES, shippingQuote } from '@/lib/shop/shipping';
+import { HOME_COUNTRY, SHIP_COUNTRY_CODES, TRANSIT_DAYS, shippingQuote } from '@/lib/shop/shipping';
 
 /**
  * Canonical site URL. Previously copy-pasted into five files; import it from
@@ -55,6 +55,8 @@ export const RETURN_POLICY = {
   country: 'GB',
   /** Return postage is the customer's responsibility unless the item is faulty. */
   returnFeesCustomerResponsibility: true,
+  /** Card and shop fees deducted from change-of-mind refunds, in percent. */
+  restockingFeePercent: 5,
 } as const;
 
 export const SHIPPING = {
@@ -70,10 +72,14 @@ export const SHIPPING = {
 export function shippingDetailsJsonLd() {
   const international = SHIPPING.countries.filter((c) => c !== HOME_COUNTRY);
   const groups = [
-    { countries: [HOME_COUNTRY], quote: shippingQuote(HOME_COUNTRY) },
-    { countries: international, quote: shippingQuote(international[0]) },
+    { countries: [HOME_COUNTRY], quote: shippingQuote(HOME_COUNTRY), transit: TRANSIT_DAYS.domestic },
+    {
+      countries: international,
+      quote: shippingQuote(international[0]),
+      transit: TRANSIT_DAYS.international,
+    },
   ];
-  return groups.map(({ countries, quote }) => ({
+  return groups.map(({ countries, quote, transit }) => ({
     '@type': 'OfferShippingDetails',
     shippingRate: {
       '@type': 'MonetaryAmount',
@@ -87,6 +93,12 @@ export function shippingDetailsJsonLd() {
         '@type': 'QuantitativeValue',
         minValue: SHIPPING.handlingDaysMin,
         maxValue: SHIPPING.handlingDaysMax,
+        unitCode: 'DAY',
+      },
+      transitTime: {
+        '@type': 'QuantitativeValue',
+        minValue: transit.min,
+        maxValue: transit.max,
         unitCode: 'DAY',
       },
     },

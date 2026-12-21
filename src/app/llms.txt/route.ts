@@ -12,6 +12,9 @@ import {
   SHIPPING_RATES,
   SHIPPING_REACH,
   EU_PAUSE_NOTICE,
+  RETURN_LABEL_ESTIMATE,
+  UK_TRANSIT,
+  INTERNATIONAL_TRANSIT,
 } from '@/lib/shop/shipping';
 import type { RingOccasion, Variant } from '@/types';
 import { getSectionVisibility } from '@/lib/sanity/siteSettings';
@@ -93,16 +96,24 @@ const BUYING = `## Buying
 - Prices are in GBP. Pieces are bought on the website.
 - ${SHIPPING_REACH} ${EU_PAUSE_NOTICE}
 - Delivery: ${formatGBP(SHIPPING_RATES.domesticPence)} in the UK, ${formatGBP(SHIPPING_RATES.internationalPence)} internationally, whatever the order's value.
-  Orders are sent tracked and insured.
-- In-stock pieces are dispatched within ${IN_STOCK_LEAD_TIME}. Made-to-order
-  pieces are dispatched within ${MADE_TO_ORDER_LEAD_TIME}.
+  Orders are sent tracked and insured. Estimated delivery after an order
+  ships: ${UK_TRANSIT} in the UK, ${INTERNATIONAL_TRANSIT} internationally (UPS).
+- In-stock pieces ship in ${IN_STOCK_LEAD_TIME}. Made-to-order pieces ship in
+  ${MADE_TO_ORDER_LEAD_TIME}. An order mixing the two ships together once every
+  piece is ready.
 - Orders outside the UK may attract import duties and taxes, payable by the
   recipient.
-- Returns: under the UK Consumer Contracts Regulations an eligible order may be
-  cancelled within 14 days of receipt for a refund. Items must be unworn and in
-  original condition and packaging. Made-to-order, bespoke, commissioned,
-  personalised or altered pieces are not eligible unless faulty. Return postage
-  is the customer's responsibility unless the item is faulty.`;
+- Returns: in-stock pieces can be returned or exchanged within 14 days of
+  delivery (tell us within 14 days, then send back within 14 days), unworn and
+  in original condition and packaging. Change-of-mind refunds have 5% card and
+  shop fees deducted (never on exchanges or faulty items). UK customers return
+  via a tracked, insured service (or request a prepaid label at cost); from
+  outside the UK we email a prepaid, insured UPS label (around
+  ${RETURN_LABEL_ESTIMATE} for silver pieces) and deduct its cost.
+  Exchanges: the customer covers return postage and we ship the replacement free.
+- Made-to-order, bespoke, personalised (e.g. engraved) or resized pieces can't be returned or
+  exchanged unless faulty. Faulty items: prepaid return label at our cost, and
+  a full refund within 30 days (no deductions), or repair/replacement after 30 days.`;
 
 /** The Pages list, without any section hidden in Site Settings. */
 const pages = (shown: SectionVisibility) => `## Pages
