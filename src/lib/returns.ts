@@ -23,10 +23,11 @@ export interface PolicyBlock {
 /** One block as plain text, for FAQ structured data. */
 export function blockText(b: PolicyBlock): string {
   const parts: string[] = [];
-  if (b.paragraphs?.length) parts.push(...b.paragraphs);
+  // Same order as the page renders them: item lines, then paragraphs.
   if (b.bullets?.length) {
     parts.push(...b.bullets.map((item) => (item.term ? `${item.term}: ${item.text}` : item.text)));
   }
+  if (b.paragraphs?.length) parts.push(...b.paragraphs);
   return parts.join(' ');
 }
 
