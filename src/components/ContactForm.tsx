@@ -121,49 +121,55 @@ export default function ContactForm({
         />
       </label>
 
-      {note && extras.length > 0 && (
-        <p className="type-p1 whitespace-pre-line text-graphite">{note}</p>
-      )}
-
-      {extras.map(({ label, example }, i) => {
-        const id = `contact-detail-${i}`;
-        const ring = /ring\s*size/i.test(label);
-        return (
-          <div key={id} className="flex flex-col gap-1">
-            <label htmlFor={id} className="type-p1 text-graphite">
-              {label}
-            </label>
-            <input
-              id={id}
-              type="text"
-              name={`detail-${i}`}
-              maxLength={500}
-              placeholder={example}
-              aria-describedby={ring ? `${id}-hint` : undefined}
-              className={`${field} placeholder:text-oslo`}
-            />
-            {ring && (
-              <p id={`${id}-hint`} className="type-p2 text-oslo">
-                Not sure?{' '}
-                <a
-                  href="/ring-size-chart"
-                  target="_blank"
-                  rel="noopener"
-                  className="underline underline-offset-4 hover:text-redcurrent"
-                >
-                  Ring size chart
-                </a>
-                , or just say so and we&rsquo;ll help you measure.
-              </p>
-            )}
-          </div>
-        );
-      })}
-
       <label className="flex flex-col gap-1">
         <span className="type-p1 text-graphite">Message*</span>
         <textarea name="message" required maxLength={5000} rows={5} className={field} />
       </label>
+
+      {/* The Admin's optional bespoke questions, set in slightly under the
+          message as a group of their own. */}
+      {extras.length > 0 && (
+        <div className="flex flex-col gap-[20px] pl-[16px]">
+          {note && (
+            <p className="type-p1 whitespace-pre-line text-graphite">{note}</p>
+          )}
+
+          {extras.map(({ label, example }, i) => {
+            const id = `contact-detail-${i}`;
+            const ring = /ring\s*size/i.test(label);
+            return (
+              <div key={id} className="flex flex-col gap-1">
+                <label htmlFor={id} className="type-p1 text-graphite">
+                  {label}
+                </label>
+                <input
+                  id={id}
+                  type="text"
+                  name={`detail-${i}`}
+                  maxLength={500}
+                  placeholder={example}
+                  aria-describedby={ring ? `${id}-hint` : undefined}
+                  className={`${field} placeholder:text-oslo`}
+                />
+                {ring && (
+                  <p id={`${id}-hint`} className="type-p2 text-oslo">
+                    Not sure?{' '}
+                    <a
+                      href="/ring-size-chart"
+                      target="_blank"
+                      rel="noopener"
+                      className="underline underline-offset-4 hover:text-redcurrent"
+                    >
+                      Ring size chart
+                    </a>
+                    , or just say so and we&rsquo;ll help you measure.
+                  </p>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      )}
 
       {/* Announced to assistive tech: polite for success, assertive for error. */}
       <p role="status" aria-live="polite" className="type-p2 text-graphite empty:hidden">
