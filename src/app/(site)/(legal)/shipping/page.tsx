@@ -50,7 +50,7 @@ const SHIPPING_MAKING: PolicyBlock = {
       term: 'Made to order',
       text: `Ships in ${MADE_TO_ORDER_LEAD_TIME} (made to the size you enter at checkout).`,
     },
-    { term: 'Commissions', text: 'Take longer; we confirm the timing when you order.' },
+    { term: 'Bespoke commissions', text: 'Take longer; we confirm the timing when you order.' },
     {
       term: 'Mixed orders',
       text: 'If your order includes a made-to-order piece, everything ships together once ready.',
