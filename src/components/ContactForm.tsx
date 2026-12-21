@@ -126,13 +126,14 @@ export default function ContactForm({
         <textarea name="message" required maxLength={5000} rows={5} className={field} />
       </label>
 
-      {/* The Admin's optional bespoke questions, set in slightly under the
-          message as a group of their own. */}
+      {/* The Admin's optional bespoke questions, under the message: the note
+          flush, its questions set in slightly as a group of their own. */}
       {extras.length > 0 && (
-        <div className="flex flex-col gap-[20px] pl-[16px]">
+        <div className="flex flex-col gap-[20px]">
           {note && (
             <p className="type-p1 whitespace-pre-line text-graphite">{note}</p>
           )}
+          <div className="flex flex-col gap-[20px] pl-[16px]">
 
           {extras.map(({ label, example }, i) => {
             const id = `contact-detail-${i}`;
@@ -168,6 +169,7 @@ export default function ContactForm({
               </div>
             );
           })}
+          </div>
         </div>
       )}
 
