@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { stripe } from '@/lib/stripe';
 import { chargeableStripeIds } from '@/lib/stripe/sync';
 import { sanityClient } from '@/lib/sanity/client';
-import { hasSilver } from '@/lib/shop/materials';
+import { isPureSilver } from '@/lib/shop/materials';
 import { variantForCheckoutQuery } from '@/lib/sanity/queries';
 import { publicEnv } from '@/lib/env';
 import { rateLimit, clientIp } from '@/lib/rateLimit';
@@ -94,7 +94,6 @@ type VariantResult = {
     allowBackorder?: boolean;
     madeToOrder?: boolean;
     metalType?: string;
-    metals?: string[] | null;
     largeSizesUpTo?: string;
     largeSizeSurchargeGBP?: number;
   } | null;
@@ -197,9 +196,9 @@ export async function POST(req: Request) {
       );
     }
 
-    // Silver can't be sent to the EU for now; gold can. Checked here because
+    // Pure silver can't be sent to the EU for now; gold can. Checked here because
     // the country is the buyer's to choose.
-    if (hasSilver(variant) && isSilverPaused(parsed.data.country)) {
+    if (isPureSilver(variant) && isSilverPaused(parsed.data.country)) {
       return NextResponse.json(
         { error: `${result.title} can’t be sent to this country. ${EU_PAUSE_NOTICE}` },
         { status: 409 }

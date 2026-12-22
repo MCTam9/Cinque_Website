@@ -27,7 +27,7 @@ import {
   shippingDetailsJsonLd,
 } from '@/lib/seo';
 import { categoryBy, isReservedShopSlug } from '@/lib/shop/categories';
-import { hasSilver, stoneLabel } from '@/lib/shop/materials';
+import { isPureSilver, stoneLabel } from '@/lib/shop/materials';
 import { backorderLine, isBackorder, madeToOrderLine } from '@/lib/shop/madeToOrder';
 import {
   EU_PAUSE_NOTICE,
@@ -202,8 +202,8 @@ export default async function ProductPage({
   // Which returns terms to summarise in the Shipping & Returns panel.
   const hasMadeToOrder = (product.variants ?? []).some((v) => v.madeToOrder);
   const hasInStock = (product.variants ?? []).some((v) => !v.madeToOrder);
-  // Silver can't go to the EU yet; gold can.
-  const hasSilverVariant = (product.variants ?? []).some(hasSilver);
+  // Pure silver can't go to the EU yet; gold and mixed pieces can.
+  const hasSilverVariant = (product.variants ?? []).some(isPureSilver);
   // The spec rows; Material and Size follow them as the purchase panel's choices.
   const specs: Spec[] = [
     ...(drop
