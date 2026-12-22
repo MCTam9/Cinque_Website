@@ -76,10 +76,6 @@ export const EU_PAUSE_NOTICE =
 /** Where we ship, in one sentence, for anyone outside it or choosing a country. */
 export const SHIPPING_REACH = 'We ship worldwide, except to Russia and Belarus.';
 
-/** The /shipping page's version of the silver exception. */
-export const EU_SILVER_NOTE =
-  'Silver pieces are the exception: due to new EU product safety rules, we have paused shipping them to the European Union, Norway, Iceland and Liechtenstein. We hope to resume soon.';
-
 export const SHIPPING_RATES = {
   domesticPence: 499,
   internationalPence: 1499,

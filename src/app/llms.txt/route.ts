@@ -11,7 +11,6 @@ import {
   IN_STOCK_LEAD_TIME,
   SHIPPING_RATES,
   SHIPPING_REACH,
-  EU_SILVER_NOTE,
   RETURN_LABEL_ESTIMATE,
   UK_TRANSIT,
   INTERNATIONAL_TRANSIT,
@@ -94,7 +93,7 @@ in the buyer's ring size, in sterling silver or yellow gold.
 const BUYING = `## Buying
 
 - Prices are in GBP. Pieces are bought on the website.
-- ${SHIPPING_REACH} ${EU_SILVER_NOTE}
+- ${SHIPPING_REACH}
 - Delivery: ${formatGBP(SHIPPING_RATES.domesticPence)} in the UK, ${formatGBP(SHIPPING_RATES.internationalPence)} internationally, whatever the order's value.
   Orders are sent tracked and insured. Estimated delivery after an order
   ships: ${UK_TRANSIT} in the UK, ${INTERNATIONAL_TRANSIT} internationally (UPS).
