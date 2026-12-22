@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { stripe } from '@/lib/stripe';
 import { chargeableStripeIds } from '@/lib/stripe/sync';
 import { sanityClient } from '@/lib/sanity/client';
+import { hasSilver } from '@/lib/shop/materials';
 import { variantForCheckoutQuery } from '@/lib/sanity/queries';
 import { publicEnv } from '@/lib/env';
 import { rateLimit, clientIp } from '@/lib/rateLimit';
@@ -11,6 +12,8 @@ import {
   IN_STOCK_TOGETHER_LINE,
   SHIPS_TOGETHER_NOTE,
   SHIP_COUNTRY_CODES,
+  EU_PAUSE_NOTICE,
+  isSilverPaused,
   countryInSentence,
   importChargesNotice,
   shippingQuote,
@@ -91,6 +94,7 @@ type VariantResult = {
     allowBackorder?: boolean;
     madeToOrder?: boolean;
     metalType?: string;
+    metals?: string[] | null;
     largeSizesUpTo?: string;
     largeSizeSurchargeGBP?: number;
   } | null;
@@ -189,6 +193,15 @@ export async function POST(req: Request) {
     if (!result || !variant || result.status !== 'active') {
       return NextResponse.json(
         { error: `Item unavailable: ${line.productId}` },
+        { status: 409 }
+      );
+    }
+
+    // Silver can't be sent to the EU for now; gold can. Checked here because
+    // the country is the buyer's to choose.
+    if (hasSilver(variant) && isSilverPaused(parsed.data.country)) {
+      return NextResponse.json(
+        { error: `${result.title} can’t be sent to this country. ${EU_PAUSE_NOTICE}` },
         { status: 409 }
       );
     }

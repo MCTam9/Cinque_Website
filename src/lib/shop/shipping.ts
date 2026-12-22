@@ -69,13 +69,16 @@ export function importChargesNoticeFor(code: string | null | undefined): string 
   return isShipCountry(code) ? importChargesNotice(code) : null;
 }
 
-/** Shown on the /shipping page and each product page while EU shipping is off. */
+/** Shown on silver product pages (and when a silver order is refused): silver can't go to the EU yet. */
 export const EU_PAUSE_NOTICE =
   'Due to new EU product safety rules, we have paused shipping to the European Union, Norway, Iceland and Liechtenstein. We hope to resume soon.';
 
 /** Where we ship, in one sentence, for anyone outside it or choosing a country. */
-export const SHIPPING_REACH =
-  'We ship worldwide, except to the European Union, Norway, Iceland, Liechtenstein, Russia and Belarus.';
+export const SHIPPING_REACH = 'We ship worldwide, except to Russia and Belarus.';
+
+/** The /shipping page's version of the silver exception. */
+export const EU_SILVER_NOTE =
+  'Silver pieces are the exception: due to new EU product safety rules, we have paused shipping them to the European Union, Norway, Iceland and Liechtenstein. We hope to resume soon.';
 
 export const SHIPPING_RATES = {
   domesticPence: 499,
@@ -147,23 +150,26 @@ export function addressIn(code: ShipCountry): string {
 }
 
 /**
- * Where shipping is paused for EU product-safety rules (the EU, its outermost
- * regions, and the EEA states Norway, Iceland and Liechtenstein, with
- * Svalbard), for the pause notice. ISO 3166-1 alpha-2.
+ * Where silver can't be sent for now, because of EU product-safety rules: the
+ * EU, its outermost regions, and the EEA states Norway, Iceland and
+ * Liechtenstein. ISO 3166-1 alpha-2.
  */
-const PAUSED_COUNTRY_CODES = new Set(
-  'AT BE BG HR CY CZ DK EE FI FR DE GR HU IE IT LV LT LU MT NL PL PT RO SK SI ES SE AX GF GP MQ RE YT MF NO IS LI SJ'.split(
+const SILVER_PAUSED_COUNTRY_CODES = new Set(
+  'AT BE BG HR CY CZ DK EE FI FR DE GR HU IE IT LV LT LU MT NL PL PT RO SK SI ES SE AX GF GP MQ RE YT MF NO IS LI'.split(
     ' '
   )
 );
+
+/** Whether silver pieces can't currently be shipped to `code`. */
+export function isSilverPaused(code: string | null | undefined): boolean {
+  return !!code && SILVER_PAUSED_COUNTRY_CODES.has(code);
+}
 
 /** A visitor located (by IP) somewhere we don't ship to. */
 export interface VisitorOutside {
   code: string;
   /** "France" */
   name: string;
-  /** Shipping there is paused for EU product-safety rules (rather than never offered). */
-  paused: boolean;
 }
 
 /**
@@ -180,7 +186,7 @@ export function visitorOutside(code: string | null | undefined): VisitorOutside 
   } catch {
     // An unknown code: the code itself will do.
   }
-  return { code, name, paused: PAUSED_COUNTRY_CODES.has(code) };
+  return { code, name };
 }
 
 /** "the United Kingdom", "Canada", "the Bahamas": a country name to use in a sentence. */
@@ -199,9 +205,9 @@ export function countryInSentence(code: ShipCountry): string {
  * Stripe's address form takes any postcode under any country, and its
  * embedded checkout no longer lets us reject an address before payment, so
  * the webhook checks the shape after payment and flags a mismatch for the
- * studio to sort out before posting. The risk is a buyer in the EU, where we
- * don't ship, choosing a European country we do ship to: one in France once
- * paid for UK delivery with "94410" as the postcode.
+ * studio to sort out before posting. The risk is a buyer choosing the wrong
+ * country: one in France once paid for UK delivery with "94410" as the
+ * postcode.
  *
  * Where a neighbour shares a format (Swiss and Belgian postcodes are both four
  * digits) a mismatch can't be seen; Monaco, San Marino and the Vatican use

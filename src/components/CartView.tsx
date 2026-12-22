@@ -6,7 +6,6 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { cartLineId, linePriceGBP, useCart } from '@/store/cart';
 import { formatGBP } from '@/lib/products';
 import {
-  EU_PAUSE_NOTICE,
   INTERNATIONAL_DUTIES_NOTE,
   INTERNATIONAL_TRANSIT,
   deliveryEstimate,
@@ -246,7 +245,7 @@ export default function CartView({
                 We can&rsquo;t ship to {visitor.name} at the moment
               </P1>
               <P1 className="text-graphite">
-                {visitor.paused ? EU_PAUSE_NOTICE : SHIPPING_REACH}
+                {SHIPPING_REACH}
               </P1>
             </div>
           )}

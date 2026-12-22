@@ -5,7 +5,7 @@ import JsonLd from '@/components/JsonLd';
 import { H1, H3, P1, P2 } from '@/components/typography';
 import {
   DUTIES_CALCULATOR,
-  EU_PAUSE_NOTICE,
+  EU_SILVER_NOTE,
   INTERNATIONAL_TRANSIT,
   IN_STOCK_LEAD_TIME,
   SHIPPING_RATES,
@@ -78,7 +78,7 @@ const SHIPPING_DELIVERY_AND_COST: PolicyBlock = {
 
 const SHIPPING_WHERE: PolicyBlock = {
   label: 'Where we ship',
-  paragraphs: [SHIPPING_REACH, EU_PAUSE_NOTICE],
+  paragraphs: [SHIPPING_REACH, EU_SILVER_NOTE],
 };
 
 const SHIPPING_AND_DELIVERY: PolicyBlock[] = [

@@ -44,6 +44,11 @@ export function materialGroupOf(metal?: MetalType): MaterialGroup {
   return found?.value ?? 'other';
 }
 
+/** Whether a variant is (or includes) sterling silver: what the EU silver pause applies to. */
+export function hasSilver(v: { metalType?: string; metals?: readonly string[] | null }): boolean {
+  return v.metalType === 'sterling_silver' || !!v.metals?.includes('sterling_silver');
+}
+
 /**
  * The listed metals, most precious first: how a mixed-metal variant names its
  * metals ("9ct Yellow Gold & Sterling Silver").

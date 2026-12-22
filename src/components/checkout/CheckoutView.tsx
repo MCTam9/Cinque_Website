@@ -9,7 +9,6 @@ import ImportChargesNotice from '@/components/ImportChargesNotice';
 import { H1, P1 } from '@/components/typography';
 import {
   addressIn,
-  EU_PAUSE_NOTICE,
   SHIP_COUNTRIES,
   SHIPPING_REACH,
   countryName,
@@ -220,7 +219,6 @@ export function CheckoutView({
                 Please confirm the address, or change the country above.
               </P1>
             )}
-            {visitor.paused && <P1 className="text-oslo">{EU_PAUSE_NOTICE}</P1>}
           </div>
         )}
         {country ? (
@@ -232,9 +230,7 @@ export function CheckoutView({
                 Please choose the country we&rsquo;re shipping to.
               </P1>
             )}
-            <P1 className="text-oslo">
-              {SHIPPING_REACH} {EU_PAUSE_NOTICE}
-            </P1>
+            <P1 className="text-oslo">{SHIPPING_REACH}</P1>
           </>
         )}
       </div>

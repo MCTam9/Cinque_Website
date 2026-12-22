@@ -27,7 +27,7 @@ import {
   shippingDetailsJsonLd,
 } from '@/lib/seo';
 import { categoryBy, isReservedShopSlug } from '@/lib/shop/categories';
-import { stoneLabel } from '@/lib/shop/materials';
+import { hasSilver, stoneLabel } from '@/lib/shop/materials';
 import { backorderLine, isBackorder, madeToOrderLine } from '@/lib/shop/madeToOrder';
 import {
   EU_PAUSE_NOTICE,
@@ -202,6 +202,8 @@ export default async function ProductPage({
   // Which returns terms to summarise in the Shipping & Returns panel.
   const hasMadeToOrder = (product.variants ?? []).some((v) => v.madeToOrder);
   const hasInStock = (product.variants ?? []).some((v) => !v.madeToOrder);
+  // Silver can't go to the EU yet; gold can.
+  const hasSilverVariant = (product.variants ?? []).some(hasSilver);
   // The spec rows; Material and Size follow them as the purchase panel's choices.
   const specs: Spec[] = [
     ...(drop
@@ -386,7 +388,7 @@ export default async function ProductPage({
                 ))}
               </dl>
               <P1>{INTERNATIONAL_DUTIES_NOTE}</P1>
-              <P1 className="text-oslo">{EU_PAUSE_NOTICE}</P1>
+              {hasSilverVariant && <P1 className="text-oslo">{EU_PAUSE_NOTICE}</P1>}
               <P1 className="mt-[10px] font-bold">Returns</P1>
               {hasInStock && <P1>{RETURNS_SHORT_IN_STOCK}</P1>}
               {hasMadeToOrder && <P1>{RETURNS_SHORT_MADE_TO_ORDER}</P1>}

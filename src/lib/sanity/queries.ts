@@ -95,7 +95,7 @@ export const variantForCheckoutQuery = groq`
     madeToOrderMessage,
     "variant": variants[_key == $variantKey][0]{
       _key, sku, priceGBP, stripeProductId, stripePriceId, stockQuantity, allowBackorder,
-      madeToOrder, metalType, largeSizesUpTo, largeSizeSurchargeGBP
+      madeToOrder, metalType, metals, largeSizesUpTo, largeSizeSurchargeGBP
     }
   }
 `;
