@@ -167,7 +167,7 @@ export const bespokeOrder = defineType({
       title: 'Ships to',
       type: 'string',
       fieldset: 'price',
-      description: `Any country: the customer enters any address in a country we ship to (worldwide except the EU, Norway, Iceland, Liechtenstein, Russia and Belarus), e.g. to send it to a friend. They choose UK (${formatPence(SHIPPING_RATES.domesticPence)}) or international (${formatPence(SHIPPING_RATES.internationalPence)}) delivery. Pick one country to allow only addresses there.`,
+      description: `Any country: the customer enters any address in a country we ship to (worldwide except Russia and Belarus), e.g. to send it to a friend. They choose UK (${formatPence(SHIPPING_RATES.domesticPence)}) or international (${formatPence(SHIPPING_RATES.internationalPence)}) delivery. Pick one country to allow only addresses there.`,
       options: {
         list: [
           { title: 'Any country we ship to', value: ANY_COUNTRY },

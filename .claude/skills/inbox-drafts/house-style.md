@@ -174,16 +174,16 @@ fetch it), and put `[Cindy: confirm price]` if you can't confirm it.
     afternoon is most accurate, as fingers can be slightly swollen in the morning.
   - Wider rings, like the Gimmel's two bands, fit more snugly: between sizes, suggest the
     larger.
-- **Shipping:** worldwide, except the EU, Norway, Iceland, Liechtenstein, Russia and Belarus
+- **Shipping:** worldwide, except Russia and Belarus
   (the full list is `src/lib/shop/shipCountries.ts`). UK delivery and every other country
   are each a flat rate, whatever the order's value (`SHIPPING_RATES` in
   `src/lib/shop/shipping.ts`; no free shipping). Every delivery is **fully tracked and
   insured**. Import duties and taxes outside the UK
   are paid by the customer: link the shipping page.
-- **EU (and Norway, Iceland, Liechtenstein):** deliveries are paused. Explanation to give:
+- **EU (and Norway, Iceland, Liechtenstein):** gold pieces ship there; **silver pieces** are paused. Explanation to give:
   since Brexit, shipping from the UK to the EU involves customs requirements and EU product
   safety rules that are difficult for a small independent studio to meet; Norway, Iceland
-  and Liechtenstein follow the same product safety rules. Offer **self collection** instead (below).
+  and Liechtenstein follow the same product safety rules. Offer **self collection** for silver instead (below).
 - **Self collection** (for EU customers, or anyone who prefers it): order through the
   website as normal, and enter as the delivery address
   `Self Collection, 808 High Road, London N17 0DH` (the studio). Any postage charged is
@@ -203,7 +203,7 @@ fetch it), and put `[Cindy: confirm price]` if you can't confirm it.
   that work. **Never describe Cinque's method to a customer** (e.g. "my pieces are cast from
   real objects rather than sculpted"): it's inaccurate, and a decline needs no reason.
 - To take a commission forward: say yes warmly if it's in Cinque's language, ask where
-  they're based (EU check, above), point them to the Bespoke section of the Studio page for
+  they're based (EU silver check, above), point them to the Bespoke section of the Studio page for
   how a commission works (https://cinque.studio/studio), and offer a **free design
   consultation**. Ask only for the one or two things needed to start, usually a reference
   photo (e.g. a side profile of an engagement ring the band must sit against) and the date
