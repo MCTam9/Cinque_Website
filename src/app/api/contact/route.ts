@@ -10,7 +10,7 @@ const contactSchema = z.object({
   name: z.string().trim().min(1, 'Name is required').max(120),
   email: z.string().trim().email('A valid email is required').max(200),
   phone: z.string().trim().max(40).optional(),
-  country: z.string({ required_error: 'Country is required' }).trim().min(1, 'Country is required').max(60),
+  country: z.string({ error: 'Country is required' }).trim().min(1, 'Country is required').max(60),
   ringSize: z.string().trim().max(120).optional(), // pages cached before the Admin-driven fields
   // Answers to the Admin's "Contact form fields", labelled as the visitor saw them.
   details: z
