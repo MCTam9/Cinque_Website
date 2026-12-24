@@ -90,7 +90,8 @@ function buildStudioCsp(): string {
     `script-src 'self' 'unsafe-inline' 'unsafe-eval' blob: https://core.sanity-cdn.com`,
     `style-src 'self' 'unsafe-inline'`,
     `img-src 'self' data: blob: https://cdn.sanity.io https://*.sanity.io`,
-    `font-src 'self' data:`,
+    // The Studio loads its interface font from Sanity.
+    `font-src 'self' data: https://design-system-static.sanity.io`,
     // sanity-cdn.com is where the Studio fetches its auto-update manifest;
     // without it the Studio logs a CSP error on every load.
     `connect-src 'self' https://*.sanity.io wss://*.sanity.io https://*.api.sanity.io https://*.sanity-cdn.com`,

@@ -92,8 +92,10 @@ export function syncedOrderInput({ type, order, orderField, seenField }: Options
         cancelled = true;
       };
       // Once per open: re-running on every edit would fight a drag in progress.
+      // `readOnly` is here because the form can mount read-only while it loads;
+      // without it the sync is skipped for that visit.
       // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [client]);
+    }, [client, readOnly]);
 
     return props.renderDefault(props);
   };
