@@ -126,7 +126,7 @@ These remove manual/technical chores for non-technical staff:
 | **Inventory deduction** | Paid checkout | Decrements the exact variant's stock |
 | **Auto sold-out / restock** | Stock hits 0 / rises above 0 | Flips `status` between `active` ⇄ `sold_out` — no manual toggling |
 | **Low-stock alert** | Stock ≤ threshold after a sale | Emails the owner a restock reminder (stub) |
-| **Refund handling** | Full refund in Stripe | Restocks items, sets order `refunded` and emails the customer automatically |
+| **Refund handling** | Full refund in Stripe | Restocks items, sets order `refunded` and emails the customer automatically. A partial refund emails the amount and adds a line to Internal Notes; stock is left to staff |
 | **Shipping email** | Staff set order to **Shipped** + tracking | Emails the customer their tracking — one dropdown, sent once |
 | **Publish guardrail** | Setting a product **Active** | Blocks it unless it has an image and every variant is priced |
 | **Dashboard views** | — | Studio opens on “Orders to fulfil” and “Low / out of stock” |

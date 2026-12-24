@@ -23,6 +23,8 @@ export default defineConfig({
   // Orders table can prove who is signed in when it asks the site for
   // customer details from Stripe (/api/admin/customers).
   auth: { loginMethod: 'token' },
+  // Content Releases need a Sanity Enterprise plan, so the tab is only clutter.
+  releases: { enabled: false },
   schema: { types: schemaTypes },
   form: { components: { input: CompactObjectInput } },
   plugins: [

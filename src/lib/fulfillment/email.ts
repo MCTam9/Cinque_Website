@@ -542,6 +542,57 @@ export async function sendRefundConfirmation(
   });
 }
 
+export interface PartialRefundInput {
+  to?: string | null;
+  orderNumber: string;
+  /** This refund, in pence. */
+  refundGBP: number;
+  /** Refunded on this order before now, in pence. */
+  earlierGBP: number;
+  orderTotalGBP: number;
+  currency: string;
+}
+
+/**
+ * Tells the buyer part of their order has been refunded. Amounts only: Stripe
+ * doesn't say which piece a partial refund is for, so none is named.
+ */
+export async function sendPartialRefundConfirmation(
+  input: PartialRefundInput
+): Promise<SendEmailResult> {
+  if (!input.to) {
+    console.warn('[email] no recipient for refund', input.orderNumber);
+    return { ok: false, error: 'no recipient' };
+  }
+  const amount = money(input.refundGBP, input.currency);
+  const row = (label: string, value: string) => `<tr>
+         <td style="padding:12px 0;border-bottom:1px solid ${BRAND.cloud};">${label}</td>
+         <td style="padding:12px 0;border-bottom:1px solid ${BRAND.cloud};text-align:right;white-space:nowrap;">${value}</td>
+       </tr>`;
+  const html = shell(
+    'You have a refund',
+    `<p style="margin:0 0 4px 0;">Refund confirmed.</p>
+     <p style="margin:0 0 20px 0;color:${BRAND.oslo};font-size:12px;letter-spacing:1px;text-transform:uppercase;">${escapeHtml(input.orderNumber)}</p>
+     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;border-collapse:collapse;">
+       ${row('Order total', money(input.orderTotalGBP, input.currency))}
+       ${input.earlierGBP > 0 ? row('Refunded earlier', money(input.earlierGBP, input.currency)) : ''}
+       <tr>
+         <td style="padding:16px 0 0 0;font-weight:700;">This refund</td>
+         <td style="padding:16px 0 0 0;text-align:right;font-weight:700;white-space:nowrap;">${amount}</td>
+       </tr>
+     </table>
+     <p style="margin:28px 0 0 0;">We&rsquo;ve refunded ${amount} to your original payment method. It usually takes 5&ndash;10 working days to appear, depending on your bank.</p>
+     <p style="margin:20px 0 0 0;">If you have any questions, just reply to this email.</p>
+     <p style="margin:20px 0 0 0;color:${BRAND.oslo};font-size:12px;line-height:18px;">Our returns policy: <a href="${absoluteUrl('/shipping')}" style="color:inherit;">Shipping &amp; Returns</a>.</p>`
+  );
+  return send({
+    to: input.to,
+    subject: `Your Cinque refund ${input.orderNumber}`,
+    html,
+    replyTo: STUDIO_INBOX,
+  });
+}
+
 // ── Contact form ──────────────────────────────────────────────
 /** Where public contact-form enquiries are delivered. */
 export const CONTACT_RECIPIENT = STUDIO_INBOX;
