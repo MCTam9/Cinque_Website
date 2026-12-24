@@ -139,11 +139,14 @@ export async function handleOrderUpdate(body: SanityWebhookBody): Promise<boolea
     trackingNumber: body.tracking,
     importNotice: importChargesNoticeFor(address?.country),
   });
+  // Only a sent email may be stamped as sent. Throwing makes the webhook answer
+  // 500, so Sanity retries; saving the order again also tries again.
+  if (!result.ok) throw new Error(`shipping email not sent: ${result.error ?? 'unknown'}`);
 
   await sanityWriteClient
     .patch(body._id)
     .set({ 'fulfillment.shippedEmailSentAt': new Date().toISOString() })
     .commit();
 
-  return result.ok;
+  return true;
 }

@@ -4,11 +4,11 @@ import { ALL_VISIBLE, sectionOf, siteSettingsQuery, visibilityFrom, type Section
 /**
  * Content-Security-Policy, applied per-request.
  *
- * LOCATION MATTERS: this file must live at `src/middleware.ts`, not the repo
- * root. Next only loads middleware from the project root *or* `src/`, and this
- * project keeps its app in `src/app`. It sat at the root until 2026-09-07,
+ * LOCATION MATTERS: this file must live at `src/proxy.ts`, not the repo
+ * root. Next only loads the proxy (middleware, before Next 16) from the project
+ * root *or* `src/`, and this project keeps its app in `src/app`. It sat at the root until 2026-09-07,
  * which meant it never ran and the site shipped no CSP at all. If you move it,
- * verify with `curl -D- <url> | grep -i content-security` — an inert middleware
+ * verify with `curl -D- <url> | grep -i content-security` — an inert proxy
  * fails silently.
  *
  * ── Three policies ────────────────────────────────────────────────────────
@@ -120,7 +120,7 @@ function buildStudioCsp(): string {
 const ADMIN_HOST = 'admin.cinque.studio';
 const PUBLIC_HOSTS = new Set(['cinque.studio', 'www.cinque.studio']);
 
-/** Paths the admin host serves. `/_next/static` never reaches middleware. */
+/** Paths the admin host serves. `/_next/static` never reaches the proxy. */
 function isAdminHostPath(pathname: string): boolean {
   return (
     pathname === '/admin' ||
@@ -205,7 +205,7 @@ function isCheckoutPath(pathname: string): boolean {
   );
 }
 
-export async function middleware(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   const routed = routeByHost(request);
@@ -227,7 +227,7 @@ export async function middleware(request: NextRequest) {
   }
 
   if (isCheckoutPath(pathname)) {
-    // Fresh nonce per request (Edge-compatible).
+    // Fresh nonce per request.
     const nonce = btoa(crypto.randomUUID());
     const csp = buildCheckoutCsp(nonce);
 

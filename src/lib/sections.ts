@@ -2,10 +2,10 @@
  * Hideable site sections: Lookbook and Press, switched off and on in the Admin
  * (Website → Site Settings). A hidden section leaves the header, the Home page,
  * the sitemap and llms.txt, links to it elsewhere go, and its pages redirect
- * Home (middleware). The pages and their content stay as they are, so turning
+ * Home (proxy.ts). The pages and their content stay as they are, so turning
  * a section back on brings everything back.
  *
- * Kept dependency-free (no Sanity client) so the middleware can use it too.
+ * Kept dependency-free (no Sanity client) so the proxy can use it too.
  */
 
 export interface SectionVisibility {

@@ -1,6 +1,9 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+  // Stops `next dev` writing an AGENTS.md into the repo.
+  agentRules: false,
+  experimental: { agentUpgrade: false },
   images: {
     // Sanity CDN is the only remote image source. next/image optimizes these.
     remotePatterns: [
@@ -58,7 +61,7 @@ const nextConfig = {
   },
   // NOTE: The Content-Security-Policy is intentionally NOT set here.
   // It is applied per-request (with a nonce, and path-scoped for /admin)
-  // in middleware.ts. Non-nonce security headers live here as a baseline.
+  // in src/proxy.ts. Non-nonce security headers live here as a baseline.
   async headers() {
     return [
       {
