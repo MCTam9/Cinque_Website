@@ -23,8 +23,10 @@ export default defineConfig({
   // Orders table can prove who is signed in when it asks the site for
   // customer details from Stripe (/api/admin/customers).
   auth: { loginMethod: 'token' },
-  // Content Releases need a Sanity Enterprise plan, so the tab is only clutter.
+  // Both need a paid Sanity plan, so their tab is only clutter. Turning off
+  // releases alone puts a Scheduled Drafts tab in its place.
   releases: { enabled: false },
+  scheduledDrafts: { enabled: false },
   schema: { types: schemaTypes },
   form: { components: { input: CompactObjectInput } },
   plugins: [
