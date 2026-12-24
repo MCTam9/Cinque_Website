@@ -2,7 +2,7 @@
 
 Headless e-commerce for the Cinque jewelry brand.
 
-**Stack:** Next.js (App Router, TypeScript) · Tailwind · Sanity v3 (embedded Studio) · Stripe Embedded Checkout · Vercel.
+**Stack:** Next.js 16 (App Router, TypeScript) · Tailwind · Sanity v5 (embedded Studio) · Stripe Embedded Checkout · Vercel.
 
 ## Getting started
 
@@ -44,12 +44,12 @@ are server-only and guarded with `server-only` imports.
 | Cart state (Zustand) | `src/store/cart.ts` |
 | Embedded Checkout component | `src/components/checkout/EmbeddedCheckout.tsx` |
 | Safe rich text | `src/components/PortableText.tsx` |
-| CSP (nonce, /admin-scoped) | `middleware.ts` |
+| CSP (nonce, /admin-scoped) | `src/proxy.ts` |
 | Post-purchase stubs | `src/lib/fulfillment/{shipping,email}.ts` |
 
 ## Security posture
 
-- **CSP** applied in `middleware.ts`: strict nonce-based policy for the
+- **CSP** applied in `src/proxy.ts`: strict nonce-based policy for the
   storefront (scripts only from `'self'` + nonce + `js.stripe.com`, plus the
   Stripe iframe/API), a separate scoped policy for `/admin`.
 - **No `dangerouslySetInnerHTML`** anywhere — CMS rich text renders via
