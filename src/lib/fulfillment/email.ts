@@ -401,7 +401,7 @@ export async function sendOrderConfirmation(
      ${orderTable(input.lines, input.shippingGBP, input.totalGBP, input.currency)}
      ${importNoticeHtml(input.importNotice)}
      ${returnsHtml(input.lines)}
-     <p style="margin:28px 0 0 0;color:${BRAND.oslo};">We&rsquo;ll email you again when your order ships.</p>`
+     <p style="margin:28px 0 0 0;color:${BRAND.graphite};">We&rsquo;ll email you again when your order ships.</p>`
   );
   return send({ to: input.to, subject: `Your Cinque order ${input.orderNumber}`, html });
 }
