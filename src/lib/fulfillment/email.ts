@@ -20,8 +20,8 @@ const BESPOKE_SKU = 'Bespoke';
  * ─────────────────────────────────────────────────────────────
  * TRANSACTIONAL EMAIL — Resend, with Postmark as the fallback
  * ─────────────────────────────────────────────────────────────
- * Six senders: order confirmation, a new-order notification to the studio,
- * shipping confirmation, a public contact-form relay, an internal low-stock
+ * Seven senders: order confirmation, a new-order notification to the studio,
+ * shipping confirmation, refund confirmation, a public contact-form relay, an internal low-stock
  * alert and the cart reminder. All are best-effort: with no provider
  * configured they log and no-op, so local dev and the webhooks still work.
  *
@@ -358,8 +358,8 @@ function lineRows(lines: OrderConfirmationInput['lines'], currency: string): str
 }
 
 /**
- * Line items (with thumbnails), shipping and the total, shared by both order
- * emails. Laid out like the cart: the piece's details one per line, then each
+ * Line items (with thumbnails), shipping and the total, shared by the order
+ * and refund emails. Laid out like the cart: the piece's details one per line, then each
  * priced item (ring, larger size, engraving) on its own row with its amount in
  * the price column, and the line total under them.
  */
@@ -367,7 +367,8 @@ function orderTable(
   lines: OrderConfirmationInput['lines'],
   shippingGBP: number | null | undefined,
   totalGBP: number,
-  currency: string
+  currency: string,
+  totalLabel = 'Total'
 ): string {
   const rows = lineRows(lines, currency);
   const shippingRow =
@@ -381,7 +382,7 @@ function orderTable(
        ${rows}
        ${shippingRow}
        <tr>
-         <td style="padding:16px 0 0 0;font-weight:700;">Total</td>
+         <td style="padding:16px 0 0 0;font-weight:700;">${totalLabel}</td>
          <td style="padding:16px 0 0 0;text-align:right;font-weight:700;white-space:nowrap;">${money(totalGBP, currency)}</td>
        </tr>
      </table>`;
@@ -505,6 +506,40 @@ export async function sendShippingConfirmation(
     `<p>Order <strong>${escapeHtml(input.orderNumber)}</strong> has shipped.</p>${tracking}${importNoticeHtml(input.importNotice)}`
   );
   return send({ to: input.to, subject: `Your Cinque order has shipped`, html });
+}
+
+// ── Refund confirmation ───────────────────────────────────────
+export type RefundConfirmationInput = Omit<OrderConfirmationInput, 'importNotice'>;
+
+/** Tells the buyer their order has been refunded in full. */
+export async function sendRefundConfirmation(
+  input: RefundConfirmationInput
+): Promise<SendEmailResult> {
+  if (!input.to) {
+    console.warn('[email] no recipient for refund', input.orderNumber);
+    return { ok: false, error: 'no recipient' };
+  }
+  // Nothing is being made or sent now, so no lead times; and a bespoke line's
+  // notes are the workshop's own, so notes stay out altogether.
+  const lines = input.lines.map((l) => ({
+    ...l,
+    leadTime: l.madeToOrder ? 'Made to order' : undefined,
+    notes: undefined,
+  }));
+  const html = shell(
+    'Your order has been refunded',
+    `<p style="margin:0 0 4px 0;">Refund confirmed.</p>
+     <p style="margin:0 0 20px 0;color:${BRAND.oslo};font-size:12px;letter-spacing:1px;text-transform:uppercase;">${escapeHtml(input.orderNumber)}</p>
+     ${orderTable(lines, input.shippingGBP, input.totalGBP, input.currency, 'Total refunded')}
+     <p style="margin:28px 0 0 0;">We&rsquo;ve refunded your order in full to your original payment method. It usually takes 5&ndash;10 working days to appear, depending on your bank.</p>
+     <p style="margin:20px 0 0 0;">If you have any questions, just reply to this email.</p>`
+  );
+  return send({
+    to: input.to,
+    subject: `Your Cinque refund ${input.orderNumber}`,
+    html,
+    replyTo: STUDIO_INBOX,
+  });
 }
 
 // ── Contact form ──────────────────────────────────────────────

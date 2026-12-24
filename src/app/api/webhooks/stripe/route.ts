@@ -10,6 +10,7 @@ import {
   sendOrderConfirmation,
   sendNewOrderNotification,
   sendLowStockAlert,
+  sendRefundConfirmation,
 } from '@/lib/fulfillment/email';
 import { contactFromSession } from '@/lib/stripe/customer';
 import { handleCheckoutExpired, markRecovered } from '@/lib/stripe/cartReminder';
@@ -21,7 +22,7 @@ import {
   madeToOrderLine,
 } from '@/lib/shop/madeToOrder';
 import { addressWarning, importChargesNoticeFor } from '@/lib/shop/shipping';
-import type { FulfillmentLine } from '@/types';
+import type { FulfillmentLine, SanityImageRef } from '@/types';
 import { STRIPE_EVENT_ID_PREFIX } from '@/lib/stripe/eventLedger';
 
 // Stripe signature verification uses Node crypto — Edge would break it.
@@ -417,7 +418,8 @@ async function handleCheckoutCompleted(sessionStub: Stripe.Checkout.Session) {
 /**
  * Refund automation. When the owner issues a full refund from the Stripe
  * dashboard, Stripe sends charge.refunded — we restock the items and mark the
- * order 'refunded' so the store stays consistent with zero manual work.
+ * order 'refunded' so the store stays consistent with zero manual work, then
+ * email the buyer that the refund is on its way.
  * (Partial refunds are logged but do not auto-restock — that needs a human.)
  */
 async function handleChargeRefunded(charge: Stripe.Charge) {
@@ -432,18 +434,32 @@ async function handleChargeRefunded(charge: Stripe.Charge) {
 
   const order = (await sanityWriteClient.fetch(
     `*[_type == "order" && stripePaymentIntentId == $pi][0]{
-      _id, status,
-      "lines": lines[]{ "pid": product._ref, variantKey, quantity, madeToOrder }
+      _id, status, orderNumber, stripeSessionId,
+      "lines": lines[]{
+        "pid": product._ref, variantKey, quantity, madeToOrder,
+        sku, titleSnapshot, unitPriceGBP, customSize, largeSizeGBP, engraving, engravingGBP,
+        "image": product->images[0]
+      }
     }`,
     { pi: paymentIntentId }
   )) as {
     _id: string;
     status: string;
+    orderNumber: string;
+    stripeSessionId?: string;
     lines?: Array<{
       pid?: string;
       variantKey?: string;
       quantity?: number;
       madeToOrder?: boolean;
+      sku?: string;
+      titleSnapshot?: string;
+      unitPriceGBP?: number;
+      customSize?: string;
+      largeSizeGBP?: number;
+      engraving?: string;
+      engravingGBP?: number;
+      image?: SanityImageRef | null;
     }>;
   } | null;
 
@@ -482,5 +498,40 @@ async function handleChargeRefunded(charge: Stripe.Charge) {
     );
   } catch (err) {
     console.error('[webhook] refund status reconcile error', err);
+  }
+
+  // Tell the buyer. Best-effort like the order emails: the refund itself is
+  // done, so a failure here never fails the webhook.
+  try {
+    // The buyer and the shipping charged live in Stripe only. If the session
+    // can't be read, the charge still has the billing email.
+    const session = order.stripeSessionId
+      ? await stripe.checkout.sessions.retrieve(order.stripeSessionId).catch((err) => {
+          console.error('[webhook] refund: could not retrieve session', err);
+          return null;
+        })
+      : null;
+    const sent = await sendRefundConfirmation({
+      to: (session && contactFromSession(session).email) ?? charge.billing_details?.email,
+      orderNumber: order.orderNumber,
+      lines: (order.lines ?? []).map((l) => ({
+        title: l.titleSnapshot ?? '',
+        sku: l.sku ?? '',
+        quantity: l.quantity ?? 1,
+        unitPriceGBP: l.unitPriceGBP ?? 0,
+        imageUrl: l.image ? urlFor(l.image).width(112).height(112).fit('crop').url() : null,
+        madeToOrder: l.madeToOrder,
+        customSize: l.customSize,
+        largeSizeGBP: l.largeSizeGBP,
+        engraving: l.engraving,
+        engravingGBP: l.engravingGBP,
+      })),
+      shippingGBP: session?.shipping_cost?.amount_total ?? null,
+      totalGBP: charge.amount_refunded,
+      currency: charge.currency,
+    });
+    if (!sent.ok) console.error('[webhook] refund email not sent', order.orderNumber, sent.error);
+  } catch (err) {
+    console.error('[webhook] refund email error', err);
   }
 }
