@@ -1,5 +1,10 @@
 import { z } from 'zod';
 
+// This file also runs in the browser, where zod 4 tries `new Function` to speed
+// up parsing. /cart and /checkout forbid eval (src/proxy.ts), so each visit
+// would log a blocked-script error. Must stay above the first schema.
+z.config({ jitless: true });
+
 /**
  * PUBLIC environment — safe to reference on the client. These are inlined by
  * Next at build time because they use the NEXT_PUBLIC_ prefix.
