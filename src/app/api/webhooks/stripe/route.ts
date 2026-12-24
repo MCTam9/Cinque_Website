@@ -10,6 +10,8 @@ import {
   sendOrderConfirmation,
   sendNewOrderNotification,
   sendLowStockAlert,
+  sendRefundConfirmation,
+  sendPartialRefundConfirmation,
 } from '@/lib/fulfillment/email';
 import { contactFromSession } from '@/lib/stripe/customer';
 import { handleCheckoutExpired, markRecovered } from '@/lib/stripe/cartReminder';
@@ -21,7 +23,7 @@ import {
   madeToOrderLine,
 } from '@/lib/shop/madeToOrder';
 import { addressWarning, importChargesNoticeFor } from '@/lib/shop/shipping';
-import type { FulfillmentLine } from '@/types';
+import type { FulfillmentLine, SanityImageRef } from '@/types';
 import { STRIPE_EVENT_ID_PREFIX } from '@/lib/stripe/eventLedger';
 
 // Stripe signature verification uses Node crypto — Edge would break it.
@@ -78,7 +80,10 @@ export async function POST(req: Request) {
         await handleCheckoutExpired(event.data.object as Stripe.Checkout.Session);
         break;
       case 'charge.refunded':
-        await handleChargeRefunded(event.data.object as Stripe.Charge);
+        await handleChargeRefunded(
+          event.data.object as Stripe.Charge,
+          (event.data.previous_attributes as Partial<Stripe.Charge> | undefined)?.amount_refunded ?? 0
+        );
         break;
       // Extend here: payment_intent.payment_failed, dispute events, etc.
       default:
@@ -417,10 +422,13 @@ async function handleCheckoutCompleted(sessionStub: Stripe.Checkout.Session) {
 /**
  * Refund automation. When the owner issues a full refund from the Stripe
  * dashboard, Stripe sends charge.refunded — we restock the items and mark the
- * order 'refunded' so the store stays consistent with zero manual work.
- * (Partial refunds are logged but do not auto-restock — that needs a human.)
+ * order 'refunded' so the store stays consistent with zero manual work, then
+ * email the buyer that the refund is on its way.
+ * A partial refund (usually a return, less its deductions) adds a line to the
+ * order's Internal Notes and emails the buyer the amount. It does not restock:
+ * Stripe doesn't say which piece came back, so that needs a human.
  */
-async function handleChargeRefunded(charge: Stripe.Charge) {
+async function handleChargeRefunded(charge: Stripe.Charge, refundedBefore: number) {
   const isFullRefund =
     charge.refunded && charge.amount_refunded === charge.amount;
 
@@ -432,18 +440,34 @@ async function handleChargeRefunded(charge: Stripe.Charge) {
 
   const order = (await sanityWriteClient.fetch(
     `*[_type == "order" && stripePaymentIntentId == $pi][0]{
-      _id, status,
-      "lines": lines[]{ "pid": product._ref, variantKey, quantity, madeToOrder }
+      _id, _rev, status, notes, orderNumber, stripeSessionId,
+      "lines": lines[]{
+        "pid": product._ref, variantKey, quantity, madeToOrder,
+        sku, titleSnapshot, unitPriceGBP, customSize, largeSizeGBP, engraving, engravingGBP,
+        "image": product->images[0]
+      }
     }`,
     { pi: paymentIntentId }
   )) as {
     _id: string;
+    _rev: string;
     status: string;
+    notes?: string;
+    orderNumber: string;
+    stripeSessionId?: string;
     lines?: Array<{
       pid?: string;
       variantKey?: string;
       quantity?: number;
       madeToOrder?: boolean;
+      sku?: string;
+      titleSnapshot?: string;
+      unitPriceGBP?: number;
+      customSize?: string;
+      largeSizeGBP?: number;
+      engraving?: string;
+      engravingGBP?: number;
+      image?: SanityImageRef | null;
     }>;
   } | null;
 
@@ -454,11 +478,39 @@ async function handleChargeRefunded(charge: Stripe.Charge) {
   if (order.status === 'refunded') return; // already handled
 
   if (!isFullRefund) {
-    // Flag partial refunds for staff attention without auto-restocking.
+    const pounds = (pence: number) =>
+      new Intl.NumberFormat('en-GB', {
+        style: 'currency',
+        currency: charge.currency.toUpperCase(),
+      }).format(pence / 100);
+    // The running total is unique to each refund, so it also marks a repeat
+    // delivery of one already handled.
+    const soFar = `${pounds(charge.amount_refunded)} of ${pounds(charge.amount)} refunded so far`;
+    if (order.notes?.includes(soFar)) return;
+    const refundGBP = charge.amount_refunded - refundedBefore;
+    const date = new Date().toLocaleDateString('en-GB', { timeZone: 'Europe/London' });
+    const line = `${date}: partial refund of ${pounds(refundGBP)} (${soFar}). Stock not changed: add back any returned piece by hand.`;
+    // Added to whatever the studio has written, never over it. If the order
+    // changed since it was read, this throws and Stripe's retry tries again.
     await sanityWriteClient
       .patch(order._id)
-      .set({ notes: 'Partial refund received — review inventory manually.' })
+      .ifRevisionId(order._rev)
+      .set({ notes: [order.notes?.trimEnd(), line].filter(Boolean).join('\n') })
       .commit();
+    try {
+      const { email } = await refundBuyer(charge, order.stripeSessionId);
+      const sent = await sendPartialRefundConfirmation({
+        to: email,
+        orderNumber: order.orderNumber,
+        refundGBP,
+        earlierGBP: refundedBefore,
+        orderTotalGBP: charge.amount,
+        currency: charge.currency,
+      });
+      if (!sent.ok) console.error('[webhook] refund email not sent', order.orderNumber, sent.error);
+    } catch (err) {
+      console.error('[webhook] refund email error', err);
+    }
     return;
   }
 
@@ -483,4 +535,49 @@ async function handleChargeRefunded(charge: Stripe.Charge) {
   } catch (err) {
     console.error('[webhook] refund status reconcile error', err);
   }
+
+  // Tell the buyer. Best-effort like the order emails: the refund itself is
+  // done, so a failure here never fails the webhook.
+  try {
+    const { email, shippingGBP } = await refundBuyer(charge, order.stripeSessionId);
+    const sent = await sendRefundConfirmation({
+      to: email,
+      orderNumber: order.orderNumber,
+      lines: (order.lines ?? []).map((l) => ({
+        title: l.titleSnapshot ?? '',
+        sku: l.sku ?? '',
+        quantity: l.quantity ?? 1,
+        unitPriceGBP: l.unitPriceGBP ?? 0,
+        imageUrl: l.image ? urlFor(l.image).width(112).height(112).fit('crop').url() : null,
+        madeToOrder: l.madeToOrder,
+        customSize: l.customSize,
+        largeSizeGBP: l.largeSizeGBP,
+        engraving: l.engraving,
+        engravingGBP: l.engravingGBP,
+      })),
+      shippingGBP,
+      totalGBP: charge.amount_refunded,
+      currency: charge.currency,
+    });
+    if (!sent.ok) console.error('[webhook] refund email not sent', order.orderNumber, sent.error);
+  } catch (err) {
+    console.error('[webhook] refund email error', err);
+  }
+}
+
+/**
+ * Who to email about a refund, and the shipping they paid. Both live in Stripe
+ * only; if the session can't be read, the charge still has the billing email.
+ */
+async function refundBuyer(charge: Stripe.Charge, sessionId: string | undefined) {
+  const session = sessionId
+    ? await stripe.checkout.sessions.retrieve(sessionId).catch((err) => {
+        console.error('[webhook] refund: could not retrieve session', err);
+        return null;
+      })
+    : null;
+  return {
+    email: (session && contactFromSession(session).email) ?? charge.billing_details?.email,
+    shippingGBP: session?.shipping_cost?.amount_total ?? null,
+  };
 }
