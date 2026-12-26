@@ -108,11 +108,11 @@ export function ringSizeCharge(
   return { ok: true, surchargeGBP: isLargeRow(row) ? (large?.surchargeGBP ?? 0) : 0 };
 }
 
-/** Larger sizes are an option on made-to-order rings in anything but silver. */
+/** Larger sizes are an option on made-to-order rings, in any metal. */
 export const offersLargeSizes = (
   category?: string | null,
-  v?: { metalType?: string | null; madeToOrder?: boolean | null } | null
-) => category === 'rings' && Boolean(v?.madeToOrder) && v?.metalType !== 'sterling_silver';
+  v?: { madeToOrder?: boolean | null } | null
+) => category === 'rings' && Boolean(v?.madeToOrder);
 
 /**
  * The PDP chart's larger sizes across a product's variants: up to the largest
@@ -139,7 +139,6 @@ export function chartLargeSizes(list: (LargeSizes | null | undefined)[]): LargeS
 export function largeSizesOf(
   category: string | null | undefined,
   v?: {
-    metalType?: string | null;
     madeToOrder?: boolean | null;
     largeSizesUpTo?: string | null;
     largeSizeSurchargeGBP?: number | null;

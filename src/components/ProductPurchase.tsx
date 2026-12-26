@@ -325,6 +325,9 @@ export default function ProductPurchase({
   };
 
   const largeSizes = selected?.largeSizes ?? null;
+  // What a larger size's surcharge pays for (gold, on a gold and silver ring).
+  const extraMetal =
+    ['gold', 'silver'].find((m) => selected?.material?.toLowerCase().includes(m)) ?? 'metal';
   const size = customSize.trim();
   const needsSize = Boolean(selected?.madeToOrder);
   // Notes exist on any made-to-order ring; engraving only where the Admin offers it.
@@ -398,7 +401,7 @@ export default function ProductPurchase({
         <p className="type-p2 text-oslo">
           {`Sizes ${LARGE_SIZE_LETTERS[0]}–${largeSizes.upTo}${
             largeSizes.surchargeGBP
-              ? ` add ${formatPence(largeSizes.surchargeGBP)} for the extra gold`
+              ? ` add ${formatPence(largeSizes.surchargeGBP)} for the extra ${extraMetal}`
               : ' are made to order too'
           }.`}
         </p>

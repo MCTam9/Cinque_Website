@@ -17,7 +17,7 @@ export const RING_SIZE_CHART_ID = 'ring-size-chart';
  * Collapsible ring-size chart. Opens itself when linked to by id.
  * On the PDP: G–T, plus a product's larger sizes (and their surcharge) when it
  * has them. `showAll` (shop and rings pages): every size G–Z, with a note that
- * the larger ones are on selected gold rings, priced on the product page.
+ * the larger ones are on selected rings, priced on the product page.
  * `alwaysOpen` (the /ring-size-chart page): no toggle, the table is the page.
  * `guide` (product pages): how to measure and tips above the table, rendered
  * on the server (it carries Admin copy) and passed in.
@@ -101,7 +101,7 @@ export default function RingSizeChart({
           {firstLarge && (showAll || largeSizes) && (
             <p className="type-p2 mt-[10px] text-oslo">
               {showAll
-                ? `Sizes ${firstLarge}–${lastSize} are available on selected gold rings; any surcharge is shown on the product page.`
+                ? `Sizes ${firstLarge}–${lastSize} are available on selected rings; any surcharge is shown on the product page.`
                 : `Sizes ${firstLarge}–${lastSize} are larger than our standard G–${STANDARD_MAX}${
                     surcharge ? ` and add ${formatPence(surcharge)} for the extra metal` : ''
                   }.`}
