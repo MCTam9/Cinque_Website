@@ -181,14 +181,14 @@ export const variant = defineType({
       title: 'Larger sizes up to',
       type: 'string',
       description:
-        'Made-to-order gold rings only. Standard sizes are UK G–T. Pick a size here to also sell UK U up to it, at the surcharge below. Leave empty for G–T only.',
+        'Made-to-order rings only. Standard sizes are UK G–T. Pick a size here to also sell UK U up to it, at the surcharge below. Leave empty for G–T only.',
       options: {
         list: LARGE_SIZE_LETTERS.map((uk) => {
           const row = RING_SIZE_ROWS.find((r) => r.uk === uk)!;
           return { title: `UK ${uk} (US ${row.us})`, value: uk };
         }),
       },
-      // Not offered on silver, or on a stocked size.
+      // Not offered on a stocked size.
       hidden: ({ document, parent }) =>
         !offersLargeSizes(document?.category as string | undefined, parent as Parent),
     }),
