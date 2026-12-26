@@ -1,8 +1,8 @@
 import { useEffect } from 'react';
 import {
+  getDraftId,
   getPublishedId,
   useClient,
-  useDocumentOperation,
   useFormValue,
   type ArrayOfObjectsInputProps,
   type Reference,
@@ -21,8 +21,10 @@ import {
  * So a new drop or press entry is already listed the first time anyone opens
  * the Home Page, and taking one out hides it from the Home page for good.
  *
- * The seen list is a sibling field, so the patch goes through the document
- * rather than this input's own onChange (which can only touch its own path).
+ * The seen list is a sibling field, so the patch goes to the document's draft
+ * through Sanity's Actions API rather than this input's own onChange (which can
+ * only touch its own path). If it fails, the list simply stays as it was and
+ * the next open tries again.
  */
 
 type Ref = Reference & { _key: string };
@@ -44,15 +46,16 @@ export function syncedOrderInput({ type, order, orderField, seenField }: Options
     const value = props.value as Ref[] | undefined;
     const seen = useFormValue([seenField]) as string[] | undefined;
     const docId = getPublishedId(String(useFormValue(['_id']) ?? 'homePage'));
-    const docType = String(useFormValue(['_type']) ?? 'homePage');
-    const { patch } = useDocumentOperation(docId, docType);
-    const client = useClient({ apiVersion: '2024-01-01' });
+    // 2024-05-23 is the first version with actions; from 2025-02-19 queries
+    // return something different by default.
+    const client = useClient({ apiVersion: '2024-05-23' });
 
     useEffect(() => {
       if (readOnly) return;
       let cancelled = false;
 
-      client.fetch<string[]>(query, { type }).then((ids) => {
+      const sync = async () => {
+        const ids = await client.fetch<string[]>(query, { type });
         if (cancelled) return;
         const current = value ?? [];
         const listed = new Set(current.map((r) => r._ref));
@@ -75,16 +78,24 @@ export function syncedOrderInput({ type, order, orderField, seenField }: Options
           !seen || ids.some((id) => !seen.includes(id)) || seen.some((id) => !published.has(id));
 
         if (added.length || kept.length !== current.length || seenChanged) {
-          patch.execute([{ set: { [orderField]: [...added, ...kept], [seenField]: ids } }]);
+          await client.action({
+            actionType: 'sanity.action.document.edit',
+            draftId: getDraftId(docId),
+            publishedId: docId,
+            patch: { set: { [orderField]: [...added, ...kept], [seenField]: ids } },
+          });
         }
-      });
+      };
+      sync().catch((err) => console.error(`[studio] ${orderField} sync failed`, err));
 
       return () => {
         cancelled = true;
       };
       // Once per open: re-running on every edit would fight a drag in progress.
+      // `readOnly` is here because the form can mount read-only while it loads;
+      // without it the sync is skipped for that visit.
       // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [client]);
+    }, [client, readOnly]);
 
     return props.renderDefault(props);
   };

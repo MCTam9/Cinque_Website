@@ -243,12 +243,14 @@ function OptionGroup({
   );
 }
 
-interface Rect {
+// A type, not an interface: it is passed as `style`, whose type gains an index
+// signature from Sanity's UI package that an interface can't satisfy.
+type Rect = {
   left: number;
   top: number;
   width: number;
   height: number;
-}
+};
 
 /** A variant's place in the Size choice. */
 /** Sizes small to large: letters alphabetically, numbers by value ("9" before "10"). */
