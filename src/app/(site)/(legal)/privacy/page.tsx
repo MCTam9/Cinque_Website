@@ -11,7 +11,7 @@ export default function PrivacyPage() {
   return (
     <>
       <H1>Privacy Policy</H1>
-      <P2 className="text-oslo">Last updated: July 2026</P2>
+      <P2 className="text-oslo">Last updated: December 2026</P2>
 
       <P1>
         This policy explains how Cinque® (“we”, “us”) collects and uses your personal data when
@@ -25,6 +25,11 @@ export default function PrivacyPage() {
         you send via our contact form — and the information needed to fulfil an order, including
         your name, delivery address, and contact details. Payment card details are collected and
         processed by our payment provider; we never see or store full card numbers.
+      </P1>
+      <P1>
+        We also collect anonymous visitor statistics: the pages viewed, the site you came from,
+        your approximate location, and your device and browser type. These statistics use no
+        cookies and are not linked to your name, email address or orders.
       </P1>
 
       <H3 as="h2" className="font-bold">How we use it</H3>
@@ -44,9 +49,9 @@ export default function PrivacyPage() {
       <H3 as="h2" className="font-bold">Sharing &amp; processors</H3>
       <P1>
         We share data only with the service providers that help us run the store: Stripe (payment
-        processing, and the record of your contact and delivery details), Postmark (transactional
-        and enquiry email), and Sanity (website content, and order records that hold no customer
-        details). Each processes data on our behalf under its own terms. We do not sell your data.
+        processing, and the record of your contact and delivery details), Vercel (website hosting
+        and visitor statistics), Resend (order and enquiry email), Postmark (backup email
+        sending), and Sanity (website content, and order records that hold no customer details). Each processes data on our behalf under its own terms. We do not sell your data.
       </P1>
 
       <H3 as="h2" className="font-bold">Retention</H3>
