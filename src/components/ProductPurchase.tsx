@@ -260,9 +260,8 @@ const sizeOf = (v: PurchaseVariant) => (v.madeToOrder ? 'Made to Order' : (v.siz
 
 /**
  * Phones only: the price and next step, held at the bottom of the screen while
- * the Add to cart button (`buttonRef`) is still further down the page. It
- * slides away once the button is reached, and stays away below it, so it never
- * covers the footer.
+ * the Add to cart button (`buttonRef`) is off screen, above or below. Its
+ * `data-buy-bar` makes the page leave room for it under the footer (globals.css).
  */
 function StickyBuyBar({
   buttonRef,
@@ -280,10 +279,10 @@ function StickyBuyBar({
   useEffect(() => {
     const button = buttonRef.current;
     if (!button) return;
-    // The root reaches far above the screen, so a button already scrolled past
-    // counts as reached: only one still below the screen shows the bar.
+    // A button behind the 70px sticky header, or the 53px bar itself, counts
+    // as off screen.
     const observer = new IntersectionObserver(([entry]) => setShow(!entry.isIntersecting), {
-      rootMargin: '100000px 0px 0px 0px',
+      rootMargin: '-70px 0px -53px 0px',
     });
     observer.observe(button);
     return () => observer.disconnect();
@@ -291,8 +290,9 @@ function StickyBuyBar({
 
   return (
     <div
+      data-buy-bar
       inert={!show}
-      className={`fixed inset-x-0 bottom-0 z-40 flex items-center justify-between gap-[20px] border-t border-graphite bg-cararra px-5 pt-[10px] pb-[calc(10px+env(safe-area-inset-bottom))] transition-[transform,visibility] duration-[250ms] ease-out motion-reduce:transition-none md:hidden ${
+      className={`fixed inset-x-0 bottom-0 z-40 flex items-center justify-between gap-[20px] border-t border-graphite bg-cararra px-5 pt-[6px] pb-[calc(6px+env(safe-area-inset-bottom))] transition-[transform,visibility] duration-[250ms] ease-out motion-reduce:transition-none md:hidden ${
         show ? 'visible translate-y-0' : 'invisible translate-y-full'
       }`}
     >
@@ -302,7 +302,7 @@ function StickyBuyBar({
       <button
         type="button"
         onClick={onClick}
-        className="type-h3 min-h-[48px] flex-1 bg-graphite text-cararra transition-colors hover:bg-redcurrent"
+        className="type-h3 min-h-[40px] flex-1 bg-graphite text-cararra transition-colors hover:bg-redcurrent"
       >
         {label}
       </button>
