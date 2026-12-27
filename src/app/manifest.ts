@@ -11,7 +11,10 @@ export default function manifest(): MetadataRoute.Manifest {
     background_color: '#F1F0ED',
     theme_color: '#4D4B4A',
     // Without an icons array the manifest is ignored for install prompts.
-    // src/app/icon.png is the same asset Next serves as the favicon.
-    icons: [{ src: '/icon.png', sizes: '512x512', type: 'image/png' }],
+    // The favicon's hand drawing on the site background, in the sizes phones ask for.
+    icons: [
+      { src: '/icon-192.png', sizes: '192x192', type: 'image/png' },
+      { src: '/icon-512.png', sizes: '512x512', type: 'image/png' },
+    ],
   };
 }

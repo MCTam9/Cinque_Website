@@ -130,6 +130,7 @@ function isAdminHostPath(pathname: string): boolean {
     // Harmless non-HTML assets the browser asks for on any page.
     pathname === '/favicon.ico' ||
     pathname === '/icon.png' ||
+    pathname === '/apple-icon.png' ||
     pathname === '/cursor.png' // globals.css, loaded by the root layout
   );
 }
