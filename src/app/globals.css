@@ -20,7 +20,7 @@
   /* Room under the footer for a product page's phone-only bar (StickyBuyBar). */
   @media (max-width: 767px) {
     body:has([data-buy-bar]) {
-      padding-bottom: 53px;
+      padding-bottom: 51px;
     }
   }
   /* Custom cursor (public/cursor.png, 64×64). The `0 0` hotspot makes the

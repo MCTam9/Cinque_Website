@@ -279,10 +279,10 @@ function StickyBuyBar({
   useEffect(() => {
     const button = buttonRef.current;
     if (!button) return;
-    // A button behind the 70px sticky header, or the 53px bar itself, counts
+    // A button behind the 70px sticky header, or the 51px bar itself, counts
     // as off screen.
     const observer = new IntersectionObserver(([entry]) => setShow(!entry.isIntersecting), {
-      rootMargin: '-70px 0px -53px 0px',
+      rootMargin: '-70px 0px -51px 0px',
     });
     observer.observe(button);
     return () => observer.disconnect();
@@ -292,7 +292,7 @@ function StickyBuyBar({
     <div
       data-buy-bar
       inert={!show}
-      className={`fixed inset-x-0 bottom-0 z-40 flex items-center justify-between gap-[20px] border-t border-graphite bg-cararra px-5 pt-[6px] pb-[calc(6px+env(safe-area-inset-bottom))] transition-[transform,visibility] duration-[250ms] ease-out motion-reduce:transition-none md:hidden ${
+      className={`fixed inset-x-0 bottom-0 z-40 flex items-center justify-between gap-[20px] border-t border-graphite bg-cararra px-5 pt-[10px] pb-[env(safe-area-inset-bottom)] transition-[transform,visibility] duration-[250ms] ease-out motion-reduce:transition-none md:hidden ${
         show ? 'visible translate-y-0' : 'invisible translate-y-full'
       }`}
     >
