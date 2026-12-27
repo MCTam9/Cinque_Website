@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { useRouter } from 'next/navigation';
 import { useCart } from '@/store/cart';
 import { formatGBP } from '@/lib/products';
@@ -259,6 +259,58 @@ const SIZE_ORDER = new Intl.Collator('en', { numeric: true, sensitivity: 'base' 
 const sizeOf = (v: PurchaseVariant) => (v.madeToOrder ? 'Made to Order' : (v.size ?? v.sku));
 
 /**
+ * Phones only: the price and next step, held at the bottom of the screen while
+ * the Add to cart button (`buttonRef`) is off screen, above or below. Its
+ * `data-buy-bar` makes the page leave room for it under the footer (globals.css).
+ */
+function StickyBuyBar({
+  buttonRef,
+  price,
+  label,
+  onClick,
+}: {
+  buttonRef: RefObject<HTMLButtonElement | null>;
+  price: string;
+  label: string;
+  onClick: () => void;
+}) {
+  const [show, setShow] = useState(false);
+
+  useEffect(() => {
+    const button = buttonRef.current;
+    if (!button) return;
+    // A button behind the 70px sticky header, or the 51px bar itself, counts
+    // as off screen.
+    const observer = new IntersectionObserver(([entry]) => setShow(!entry.isIntersecting), {
+      rootMargin: '-70px 0px -51px 0px',
+    });
+    observer.observe(button);
+    return () => observer.disconnect();
+  }, [buttonRef]);
+
+  return (
+    <div
+      data-buy-bar
+      inert={!show}
+      className={`fixed inset-x-0 bottom-0 z-40 flex items-center justify-between gap-[20px] border-t border-graphite bg-cararra px-5 pt-[10px] pb-[env(safe-area-inset-bottom)] transition-[transform,visibility] duration-[250ms] ease-out motion-reduce:transition-none md:hidden ${
+        show ? 'visible translate-y-0' : 'invisible translate-y-full'
+      }`}
+    >
+      <H3 as="p" className="shrink-0">
+        {price}
+      </H3>
+      <button
+        type="button"
+        onClick={onClick}
+        className="type-h3 min-h-[40px] flex-1 bg-graphite text-cararra transition-colors hover:bg-redcurrent"
+      >
+        {label}
+      </button>
+    </div>
+  );
+}
+
+/**
  * PDP purchase panel (Figma). The product's spec rows (Drop, Edition) run
  * straight on into its choices, Material then Size, so the whole block reads
  * as one list in the card's order. Each choice is one box under its label
@@ -301,6 +353,11 @@ export default function ProductPurchase({
   const [customSize, setCustomSize] = useState('');
   const [engraving, setEngraving] = useState('');
   const [notes, setNotes] = useState('');
+  // The first piece in stock is picked on load; the sticky bar only adds one
+  // the customer picked themselves, so nobody buys a size they haven't seen.
+  const [chosen, setChosen] = useState(variants.length === 1 && !variants[0].size);
+  const optionsRef = useRef<HTMLDListElement>(null);
+  const addRef = useRef<HTMLButtonElement>(null);
 
   const selected = variants.find((v) => v.key === selectedKey) ?? firstAvailable;
 
@@ -322,6 +379,8 @@ export default function ProductPurchase({
       options.find((v) => v.inStock) ??
       options[0];
     if (next) setSelectedKey(next.key);
+    // A material that comes in sizes still leaves the size to pick.
+    if (options.length === 1 && !options[0].size) setChosen(true);
   };
 
   const largeSizes = selected?.largeSizes ?? null;
@@ -363,6 +422,20 @@ export default function ProductPurchase({
     // Jump to the cart, which shows the "added" confirmation.
     router.push(`/cart?added=${encodeURIComponent(title)}`);
   };
+
+  // The sticky bar: adds a finished choice, otherwise leads to the choices.
+  const readyToAdd = chosen && canAdd;
+  const forSale = variants.filter((v) => v.inStock);
+  const lowest = Math.min(...forSale.map((v) => v.priceGBP));
+  const total = selected ? selected.priceGBP + engravingGBP + largeSizeGBP : 0;
+  const barPrice = chosen
+    ? formatGBP(total)
+    : `${forSale.some((v) => v.priceGBP !== lowest) ? 'From ' : ''}${formatGBP(lowest)}`;
+  const showOptions = () =>
+    optionsRef.current?.scrollIntoView({
+      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+      block: 'start',
+    });
 
   // Stocked sizes small to large, whatever order the Admin lists them in
   // (J, K, M, P; K before K½; 40cm before 45cm); Made to Order last, where
@@ -420,7 +493,8 @@ export default function ProductPurchase({
 
   return (
     <div className="flex flex-col gap-[20px]">
-      <dl className="flex flex-col gap-0.5">
+      {/* scroll-mt clears the sticky header when the bar scrolls here. */}
+      <dl ref={optionsRef} className="flex scroll-mt-[80px] flex-col gap-0.5">
         {specs.map((spec) => (
           <SpecRow key={spec.label} {...spec} />
         ))}
@@ -449,7 +523,10 @@ export default function ProductPurchase({
                 text: sizeOf(v),
                 selected: v.key === selected.key,
                 available: v.inStock,
-                onSelect: () => setSelectedKey(v.key),
+                onSelect: () => {
+                  setSelectedKey(v.key);
+                  setChosen(true);
+                },
                 opensPanel: v.madeToOrder,
               }))}
               panel={madeToOrder}
@@ -481,11 +558,12 @@ export default function ProductPurchase({
           <P1 className="text-graphite">{selected.leadTime ?? inStockLine(selected.stockLeft)}</P1>
         )}
         <H3 as="p" className="ml-auto shrink-0 text-right">
-          {selected ? formatGBP(selected.priceGBP + engravingGBP + largeSizeGBP) : '—'}
+          {selected ? formatGBP(total) : '—'}
         </H3>
       </div>
 
       <button
+        ref={addRef}
         type="button"
         onClick={handleAdd}
         disabled={!canAdd}
@@ -500,6 +578,15 @@ export default function ProductPurchase({
               : 'Enter your size'
             : 'Add to cart'}
       </button>
+
+      {forSale.length > 0 && (
+        <StickyBuyBar
+          buttonRef={addRef}
+          price={barPrice}
+          label={readyToAdd ? 'Add to cart' : showSize ? 'Choose size' : 'Choose material'}
+          onClick={readyToAdd ? handleAdd : showOptions}
+        />
+      )}
     </div>
   );
 }
