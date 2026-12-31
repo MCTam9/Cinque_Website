@@ -1,4 +1,5 @@
 import 'server-only';
+import { stripBold } from '@/lib/boldMarks';
 import { stripe } from '@/lib/stripe';
 import { serverEnv } from '@/lib/serverEnv';
 import { sanityWriteClient } from '@/lib/sanity/writeClient';
@@ -8,7 +9,7 @@ import {
   INTERNATIONAL_DUTIES_NOTE,
   SHIPPING_RATES,
   SHIP_COUNTRY_CODES,
-  importChargesNotice,
+  importChargesNoticeFor,
   isShipCountry,
   shippingQuote,
   type ShipCountry,
@@ -162,8 +163,8 @@ export async function syncBespokeOrder(id: string): Promise<string> {
   const duties = noShipping
     ? null
     : anyCountry
-    ? INTERNATIONAL_DUTIES_NOTE
-    : importChargesNotice(country as ShipCountry);
+    ? stripBold(INTERNATIONAL_DUTIES_NOTE)
+    : importChargesNoticeFor(country);
 
   const link = await stripe.paymentLinks.create({
     line_items: [{ price: stripePrice.id, quantity: 1 }],

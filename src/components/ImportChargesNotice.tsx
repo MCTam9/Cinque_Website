@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import BoldText from '@/components/BoldText';
 import { P1 } from '@/components/typography';
 import { DUTIES_CALCULATOR, importChargesNotice, type ShipCountry } from '@/lib/shop/shipping';
 
@@ -28,7 +29,7 @@ export default function ImportChargesNotice({
   return (
     <div className={`flex flex-col gap-[6px] border border-graphite p-[10px] ${className}`}>
       <P1 className="font-bold text-graphite">Import duties &amp; taxes</P1>
-      <P1 className="text-graphite">{notice}</P1>
+      <P1 className="text-graphite"><BoldText text={notice} /></P1>
       {/* One link per line. */}
       <P1 className="text-oslo">
         <a

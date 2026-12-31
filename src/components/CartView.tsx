@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import BoldText from '@/components/BoldText';
 import Image from 'next/image';
 import { useEffect, useState, type ReactNode } from 'react';
 import { cartLineId, linePriceGBP, useCart } from '@/store/cart';
@@ -230,7 +231,7 @@ export default function CartView({
               </P1>
             )}
             <P1 className="text-graphite">
-              {INTERNATIONAL_DUTIES_NOTE}{' '}
+              <BoldText text={INTERNATIONAL_DUTIES_NOTE} />{' '}
               <Link
                 href="/shipping#duties"
                 className="underline underline-offset-4 hover:text-redcurrent"
