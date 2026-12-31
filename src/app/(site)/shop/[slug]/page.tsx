@@ -35,6 +35,7 @@ import {
   INTERNATIONAL_TRANSIT,
   deliveryEstimate,
   SHIPPING_RATES,
+  TRACKING_NOTE,
   UK_TRANSIT,
   formatPence,
 } from '@/lib/shop/shipping';
@@ -45,6 +46,7 @@ import ProductPurchase, {
   type Spec,
 } from '@/components/ProductPurchase';
 import ProductGallery from '@/components/ProductGallery';
+import BoldText from '@/components/BoldText';
 import Disclosure from '@/components/Disclosure';
 import RingSizeChart from '@/components/RingSizeChart';
 import RingSizeGuide from '@/components/RingSizeGuide';
@@ -387,7 +389,12 @@ export default async function ProductPage({
                   </div>
                 ))}
               </dl>
-              <P1>{INTERNATIONAL_DUTIES_NOTE}</P1>
+              <P1>
+                <BoldText text={TRACKING_NOTE} />
+              </P1>
+              <P1>
+                <BoldText text={INTERNATIONAL_DUTIES_NOTE} />
+              </P1>
               {hasSilverVariant && <P1 className="text-oslo">{EU_PAUSE_NOTICE}</P1>}
               <P1 className="mt-[10px] font-bold">Returns</P1>
               {hasInStock && <P1>{RETURNS_SHORT_IN_STOCK}</P1>}

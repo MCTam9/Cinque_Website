@@ -1,3 +1,4 @@
+import { stripBold } from '@/lib/boldMarks';
 import { RETURN_LABEL_ESTIMATE } from '@/lib/shop/shipping';
 
 /**
@@ -28,7 +29,7 @@ export function blockText(b: PolicyBlock): string {
     parts.push(...b.bullets.map((item) => (item.term ? `${item.term}: ${item.text}` : item.text)));
   }
   if (b.paragraphs?.length) parts.push(...b.paragraphs);
-  return parts.join(' ');
+  return stripBold(parts.join(' '));
 }
 
 /** A section's blocks as one plain answer, for FAQ structured data. */

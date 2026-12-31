@@ -15,7 +15,7 @@ import {
   EU_PAUSE_NOTICE,
   isSilverPaused,
   countryInSentence,
-  importChargesNotice,
+  importChargesNoticeFor,
   shippingQuote,
 } from '@/lib/shop/shipping';
 import {
@@ -328,7 +328,7 @@ export async function POST(req: Request) {
   // Outside the UK the buyer pays import charges on delivery (DAP). Said again
   // inside Stripe's form, right under the address, so it is in front of them
   // at the moment they commit — not only on the page around the iframe.
-  const dutiesNotice = importChargesNotice(country);
+  const dutiesNotice = importChargesNoticeFor(country);
   // Stripe's form takes any address under the country it shows and can't be
   // told to reject one before payment, so say plainly, right at the address,
   // that it must be in this country (a buyer in France once paid for UK

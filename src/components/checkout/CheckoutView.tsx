@@ -5,12 +5,14 @@ import Link from 'next/link';
 import { useCart } from '@/store/cart';
 import { EmbeddedCheckout } from '@/components/checkout/EmbeddedCheckout';
 import Container, { contentPadY } from '@/components/Container';
+import BoldText from '@/components/BoldText';
 import ImportChargesNotice from '@/components/ImportChargesNotice';
 import { H1, P1 } from '@/components/typography';
 import {
   addressIn,
   SHIP_COUNTRIES,
   SHIPPING_REACH,
+  TRACKING_NOTE,
   countryName,
   formatPence,
   isShipCountry,
@@ -222,7 +224,12 @@ export function CheckoutView({
           </div>
         )}
         {country ? (
-          <ImportChargesNotice country={country} />
+          <>
+            <P1 className="text-graphite">
+              <BoldText text={TRACKING_NOTE} />
+            </P1>
+            <ImportChargesNotice country={country} />
+          </>
         ) : (
           <>
             {countryError && (

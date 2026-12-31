@@ -1,3 +1,5 @@
+import { stripBold } from '@/lib/boldMarks';
+
 /**
  * Shipping rates — the single source of truth.
  *
@@ -47,26 +49,31 @@ export const DUTIES_CALCULATOR = {
   url: 'https://www.simplyduty.com/import-calculator/',
 } as const;
 
-/** The short, country-agnostic line for the PDP and cart. */
-export const INTERNATIONAL_DUTIES_NOTE =
-  'International orders: import duties and taxes are not included in the price and are payable by you on delivery.';
+/** Tracking promise on the PDP, checkout and /shipping. **Marks** are bold: render with <BoldText>. */
+export const TRACKING_NOTE =
+  'All orders are **shipped with tracking**. We will email you the tracking number once your order is on its way.';
 
-/** Checkout notice on import charges for `country`; null for the UK. */
+/** The country-agnostic line for the PDP, cart and /shipping. **Marks** are bold, as above. */
+export const INTERNATIONAL_DUTIES_NOTE =
+  '**International orders**: import duties and taxes are **not included in the price**. Your local customs office or the courier may ask you to pay these before delivery.';
+
+/** Checkout notice on import charges for `country`; null for the UK. **Marks** are bold, as above. */
 export function importChargesNotice(country: ShipCountry): string | null {
   const charges = importCharges(country);
   if (charges === 'none') return null;
   if (charges === 'included') {
     return 'Import duties and taxes are included. There is nothing more to pay on delivery.';
   }
-  return 'Import duties, taxes and any carrier handling fees are not included in your order total. They are set by the destination’s customs authority and are payable by you before or on delivery.';
+  return 'Import duties and taxes are **not included in the price**. Your local customs office or the courier may ask you to pay these before delivery.';
 }
 
 /**
- * The same notice for a raw country code off a Stripe address (emails), which
+ * The same notice, as plain text, for a raw country code off a Stripe address (emails), which
  * may be anything; null for the UK or a code we don't ship to.
  */
 export function importChargesNoticeFor(code: string | null | undefined): string | null {
-  return isShipCountry(code) ? importChargesNotice(code) : null;
+  const notice = isShipCountry(code) ? importChargesNotice(code) : null;
+  return notice && stripBold(notice);
 }
 
 /** Shown on silver product pages (and when a silver order is refused): silver can't go to the EU yet. */

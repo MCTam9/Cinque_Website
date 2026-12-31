@@ -1,14 +1,17 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
+import BoldText from '@/components/BoldText';
 import JsonLd from '@/components/JsonLd';
 import { H1, H3, P1, P2 } from '@/components/typography';
 import {
   DUTIES_CALCULATOR,
+  INTERNATIONAL_DUTIES_NOTE,
   INTERNATIONAL_TRANSIT,
   IN_STOCK_LEAD_TIME,
   SHIPPING_RATES,
   SHIPPING_REACH,
+  TRACKING_NOTE,
   UK_TRANSIT,
   formatPence,
 } from '@/lib/shop/shipping';
@@ -83,7 +86,8 @@ const SHIPPING_WHERE: PolicyBlock = {
 const SHIPPING_AND_DELIVERY: PolicyBlock[] = [
   {
     paragraphs: [
-      'Every Cinque® piece is made, cast and hallmarked in London. All orders are sent tracked and insured, and we email your tracking details when your parcel ships.',
+      'Every Cinque® piece is made, cast and hallmarked in London, and every parcel is insured.',
+      TRACKING_NOTE,
     ],
   },
   SHIPPING_MAKING,
@@ -95,8 +99,8 @@ const SHIPPING_AND_DELIVERY: PolicyBlock[] = [
 const DUTIES: PolicyBlock[] = [
   {
     paragraphs: [
-      'For orders outside the UK, our prices and delivery charges don’t include import duties, taxes (such as sales tax, GST or consumption tax) or carrier handling fees.',
-      'They’re set by your country’s customs authority, collected by the carrier before or on delivery, and paid by the recipient.',
+      INTERNATIONAL_DUTIES_NOTE,
+      'These can include sales tax, GST or consumption tax, and courier handling fees. They’re set by your country’s customs authority and paid by the recipient.',
       `We can’t predict the exact amount, as it depends on your order’s value and your country’s rules. For a rough estimate, try a calculator such as ${DUTIES_CALCULATOR.name}; the amount you pay is set by customs.`,
     ],
     link: { text: DUTIES_CALCULATOR.name, href: DUTIES_CALCULATOR.url },
@@ -135,7 +139,7 @@ const FAQ: { question: string; answer: string }[] = [
 
 const LINK_CLASS = 'underline underline-offset-4 hover:text-redcurrent';
 
-/** Render a paragraph, wrapping `link.text` when present. */
+/** Render a paragraph with its **marked** phrases in bold, wrapping `link.text` when present. */
 function LinkedText({
   text,
   link,
@@ -144,7 +148,7 @@ function LinkedText({
   link?: { text: string; href: string };
 }): ReactNode {
   const at = link ? text.indexOf(link.text) : -1;
-  if (!link || at < 0) return text;
+  if (!link || at < 0) return <BoldText text={text} />;
   const anchor = link.href.startsWith('/') ? (
     <Link href={link.href} className={LINK_CLASS}>
       {link.text}
